@@ -1,103 +1,113 @@
-# The Company Company — Chained GTM Engine & Command Center
+<p align="center">
+  <img src="media/logo.svg" width="110" alt="TCC GTM Engine Logo" />
+</p>
 
-An end-to-end 3-workflow Go-To-Market (GTM) intelligence and outbound automation system built for **Julius Lipp** and **[The Company Company](https://www.thecompany.company)** (YC Fall 2026).
+<h1 align="center">TCC GTM Engine</h1>
 
-Instead of sending generic cold emails that bounce off `thecompany.company`'s paid checkout wall (`$40` / `$100` / `$200` monthly plans, no free plan, eligible 7-day Pro trial with $20 usage), this pipeline chains **live hiring signal detection → Atlas-style account research → evidence-grounded, anti-slop outbound drafting** inside a FastAPI + SQLite backend and a React + Vite Command Center UI.
+<p align="center">
+  <strong>Chained buying signals, Atlas-style account research, and anti-slop outbound for lean startup teams.</strong><br/>
+  Built for <a href="https://www.thecompany.company">The Company Company</a> — turning live hiring intent into citation-grounded founder outreach.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12" />
+  <img src="https://img.shields.io/badge/FastAPI-SQLite%20WAL-009688?logo=fastapi&logoColor=white" alt="FastAPI + SQLite" />
+  <img src="https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?logo=react&logoColor=black" alt="React 19 + Vite" />
+  <img src="https://img.shields.io/badge/Gemini-4%20Hydrogen%20Free-4285F4?logo=googlegemini&logoColor=white" alt="Gemini 4 Hydrogen" />
+  <img src="https://img.shields.io/badge/Tests-13%20Passing-10B981" alt="13 Tests Passing" />
+</p>
 
 ---
 
-## Architecture Overview
+## Why TCC GTM Engine?
+
+Generic cold emails hit a brick wall when a product has **no free plan**:
+
+```text
+Cold prospect lands on thecompany.company -> sees $40–$200/mo paid checkout -> bounces
+```
+
+For a lean technical founder like **Julius Lipp** at **The Company Company** (`thecompany.company`, YC Fall 2026), spraying generic templates wastes time and burns high-fit founder attention. **TCC GTM Engine chains three automated workflows into one Command Center** so every single message starts with a live operational bottleneck and verified stack proof:
+
+1. **Catch startups right as they try to hire** Ops Coordinators, SDRs, or Junior Engineers (`yc-oss`, Hacker News, Ashby, Greenhouse, Lever).
+2. **Run Atlas-style account intelligence** across their live site, DNS MX/TXT records, GitHub velocity, and founder profiles.
+3. **Draft & QA-audit personalized outreach** showing how 24/7 autonomous agents in Linux sandboxes replace or defer that hire for `$40–$200/mo` (with a 7-day Pro trial).
+
+---
+
+## ✨ What's Inside (3 Chained Workflows)
 
 ```mermaid
 flowchart LR
-    subgraph W1["1. Buying Signal Engine"]
-        YC["YC Directory (yc-oss JSON)"] --> Norm["Normalizer & Deduplicator"]
-        HN["HN Who Is Hiring (Firebase API)"] --> Norm
-        ATS["Public ATS (Ashby / Greenhouse / Lever)"] --> Norm
-        Seed["Manual / JSON Target Import"] --> Norm
-        Norm --> Score["ICP Scorer (0–100)"]
-    end
-
-    subgraph W2["2. AI Research Agent (Atlas-Style)"]
-        Score --> Crawl["Async Web & Careers Crawler"]
-        Score --> DNS["DNS MX & TXT Fingerprinter"]
-        Score --> GH["GitHub Org & Contributor Analyzer"]
-        Crawl --> Synth["Structured Dossier Synthesizer"]
-        DNS --> Synth
-        GH --> Synth
-    end
-
-    subgraph W3["3. Personalised Outbound & Critic QA"]
-        Synth --> Writer["3-Touch + Social DM Generator"]
-        Writer --> Critic["Anti-Slop & Grounding Critic (0–100)"]
-        Critic -->|"QA < 80 (live LLM)"| Writer
-        Critic -->|"Saved to Queue"| Review["Human Approval & CSV Export"]
-    end
-
-    DB[("SQLite (WAL Mode)")]
-    Score <--> DB
-    Synth <--> DB
-    Review <--> DB
-    UI["React + Vite Command Center"] <-->|"REST + SSE Stream"| DB
+    S1["1. Buying Signal Engine\nYC • HN • Ashby • Greenhouse • Lever"] -->|"ICP Score 0-100"| S2["2. Atlas Research Agent\nWeb • DNS • GitHub • Founders"]
+    S2 -->|"AccountDossier + Citations"| S3["3. Outbound & Anti-Slop Critic\n3-Touch Email • DM • QA Audit"]
+    S3 -->|"Human Review"| EXP["Approved CSV Export"]
 ```
 
 ---
 
-## Core Workflows
+## 🚀 Features
 
-### 1. Buying Signal Engine (`backend/app/pipeline/signals.py`)
-Identifies lean startups actively scaling headcount in functions where autonomous agents can defer or replace hires:
-- **Live Data Sources (Zero-Auth by Default):**
-  - **YC Directory (`yc-oss`):** Pulls from `https://yc-oss.github.io/api/companies/hiring.json` and `batches/{batch}.json`, prioritizing recent cohorts and lean teams (`team_size <= 40`).
-  - **Hacker News `"Who is hiring?"`:** Queries the official HN Firebase API (`whoishiring/submitted.json` → latest thread comments) and parses company URLs, team size mentions, YC tags, and role requirements.
-  - **Public ATS Job Boards:** Automatically probes discovered career links against **Ashby** (`api.ashbyhq.com`), **Greenhouse** (`boards-api.greenhouse.io`), and **Lever** (`api.lever.co`) JSON endpoints.
-  - **Balanced Multi-Source Sampling:** When `source="all"`, balances results across YC and HN sources.
-- **Deterministic ICP Scoring (`0–100`):**
-  - `OPS_REVOPS_EA` (`+30`): Operations Coordinator, RevOps, Business Ops, Chief of Staff, EA.
-  - `GTM_SDR_GROWTH` (`+25`): SDR, BDR, Outbound, Growth, Founding Sales.
-  - `ENG_JUNIOR_QA_SUPPORT` (`+20`): Junior/Full-Stack/Founding Engineer, QA, Support/Solutions Engineer.
-  - `LEAN_BATCH_SIGNAL` (`+15`): Recent YC batches (`2025–2027`) or Early/Seed stage teams.
-  - Team size sweet spot (`2–15` `+25`, `16–30` `+18`, `>100` `-25`), multi-role urgency (`+10`), and verified ATS board (`+5`).
+### 📡 1. Buying Signal Engine (`signals.py`)
 
-### 2. AI Account & Decision-Maker Research Agent (`backend/app/pipeline/research.py`)
-Mirrors The Company Company's **Atlas ("Account research")** agent by constructing a citation-backed `AccountDossier`:
-- **Async Website & Subpage Crawler:** Respects per-domain throttling and `12s` timeouts across the homepage plus up to 4 internal pages (`/about`, `/team`, `/careers`, `/pricing`, `/changelog`, `/blog`). Automatically extracts embedded ATS links and feeds newly discovered job postings back into `BuyingSignal`.
-- **Tech Stack & Pricing Posture Fingerprinter:** Detects frameworks, auth, analytics, billing, and hosting (`Next.js`, `React`, `Vite`, `Tailwind CSS`, `Vercel`, `Cloudflare`, `Stripe`, `PostHog`, `Segment`, `Clerk`, `Supabase`, `HubSpot`, `Intercom`, `Sentry`, etc.) and classifies pricing (`paid_only`, `freemium`, `demo_only`, `unknown`) with explicit negation handling (`"no free plan"` / `"no free tier"`).
-- **DNS MX & TXT Inspector (`dnspython`):** Identifies `Google Workspace` vs `Microsoft 365` vs `Proton`/`Fastmail` and SaaS domain verification TXT records (`Stripe`, `HubSpot`, `Atlassian`, `Notion`, `Slack`, `PostHog`, `Resend`, `Zendesk`).
-- **GitHub Org & Maintainer Analyzer (`api.github.com`):** Discovers company GitHub orgs, public repo counts, primary languages, top active repos (stars, open issues, latest push timestamp), and top human contributors (excluding `[bot]` accounts).
-- **Decision-Maker Extraction:** Combines JSON-LD `Person`/`founder` metadata, `/about` & `/team` leadership lines, and GitHub maintainers with confidence tags (`high`, `medium`, `candidate`).
-- **Workflow Mapping:** Synthesizes observed pain points and recommends TCC workflows + monthly tier (`$40/mo`, `$100/mo`, or `$200/mo`) using either a live LLM or a deterministic grounded heuristic synthesizer.
+Continuously discovers early-stage startups scaling headcount without requiring paid enrichment seats:
 
-### 3. Personalised Outbound & Anti-Slop Critic (`backend/app/pipeline/outbound.py`, `critic.py`)
-Turns research dossiers into concise, non-generic outreach sequences:
-- **Two Voice Modes:**
-  - `founder` *(default)*: Founder-to-founder outbound written from Julius Lipp to the prospect's decision-maker.
-  - `demo_pitch`: Proof-of-work mode written from a GTM Engineer to Julius Lipp demonstrating the pipeline against a live target account.
-- **Multi-Touch Sequence:** Touch 1 (`Day 0` cold email), Touch 2 (`Day 3` stack-specific workflow blueprint), Touch 3 (`Day 6` short bump), and an `X / LinkedIn DM`.
-- **Anti-Slop & Grounding Critic (`0–100`):**
-  - **Brevity (`25 pts`):** Targets `35–110` words for Touch 1.
-  - **Cliché Guard (`25 pts`):** Penalizes AI/sales fluff (`"hope this finds you"`, `"delve"`, `"supercharge"`, `"game-changer"`, `"revolutionize"`, `"synergy"`, `"touching base"`, etc.).
-  - **Entity Grounding (`35 pts`):** Verifies the company, signal, detected tech/repos, and every `evidence_refs` item exist in the persisted `AccountDossier` / `BuyingSignal` records (catches hallucinations).
-  - **Paywall Alignment (`15 pts`):** Requires a clear question CTA and rejects false `"free plan"` claims.
-  - Under a live LLM, drafts scoring `< 80` undergo 1 automatic revision pass with exact failure feedback.
-- **Human-in-the-Loop Queue:** Drafts stay safe (`DRY_RUN=true`) for inline editing (which re-runs the Critic automatically on save), approval/rejection, and CSV export (`tcc_outbound_sequences.csv`).
+- **Zero-Auth Live Ingestion:** Pulls daily-synced YC startups (`yc-oss` `hiring.json` & batch JSONs), Hacker News `"Ask HN: Who is hiring?"` comments (Official Firebase API), and live career boards.
+- **Public ATS Auto-Discovery:** Detects and fetches open jobs directly from **Ashby**, **Greenhouse**, and **Lever** public JSON endpoints.
+- **Balanced Multi-Source Sampling:** Combines YC cohorts and HN hiring threads cleanly when running `All Live Sources`.
+- **Deterministic ICP Scorer (`0–100`):** Itemizes every point so you always know *why* an account ranked high:
+
+| Signal Bucket | Weight | Target Roles & Triggers |
+| :--- | :---: | :--- |
+| **`OPS_REVOPS_EA`** | `+30` | Operations Coordinator, Business Ops, RevOps, Chief of Staff, EA, Finance/People Ops |
+| **`GTM_SDR_GROWTH`** | `+25` | SDR, BDR, Outbound Lead, Growth, Demand Gen, Founding Sales |
+| **`ENG_JUNIOR_QA_SUPPORT`** | `+20` | Junior / Full-Stack / Founding Engineer, QA Engineer, Support / Solutions Engineer |
+| **`LEAN_BATCH_SIGNAL`** | `+15` | Recent YC cohorts (`2025–2027`) or Early/Seed stage teams (`2–25` people `+25`) |
+| **Multi-Role & Live ATS** | `+15` | `+10` for `>= 2` agent-replaceable openings + `+5` for verified live ATS board |
 
 ---
 
-## Command Center UI (`frontend/`)
+### 🔍 2. Atlas-Style AI Research Agent (`research.py`)
 
-Built with React 19, TypeScript, Tailwind CSS v3, and Lucide icons in a dark developer-tool theme (`#090B10` canvas, `#11151E` cards, Inter + JetBrains Mono typography). A persistent left sidebar (`TCC GTM Engine`) provides one-click navigation across 4 interconnected views, collapsing into a compact top bar on mobile viewports.
+Mirrors The Company Company's **Atlas ("Account research")** agent to build a citation-backed `AccountDossier`:
 
-### UI Navigation & Operator Flow
+- **Polite Async Site Crawler:** Inspects the homepage plus up to 4 high-signal internal pages (`/about`, `/team`, `/careers`, `/pricing`, `/changelog`, `/blog`), feeding newly discovered ATS boards back into Stage 1.
+- **Pricing Posture Detector:** Classifies `paid_only`, `freemium`, `demo_only`, or `unknown` with negation awareness (`"no free plan"` / `"no free tier"`).
+- **18 Web & SaaS Fingerprints + DNS Inspector:**
 
-```mermaid
-flowchart LR
-    OV["1. Overview & Runner\nTest LLM • Launch 1->2->3 • Live SSE"] -->|"Click KPI or inspect hits"| SIG["2. Buying Signals\nFilter ICP • Import Target • Research One"]
-    SIG -->|"Run Atlas Research & Draft / Open Dossier"| ACC["3. Atlas Dossiers\nStack & DNS • GitHub • Decision-Makers"]
-    ACC -->|"Open Outbound Draft"| OUT["4. Outbound Studio\nQA Audit • Edit 4 Touches • Approve & Export CSV"]
-```
+| Layer | Detected Signals |
+| :--- | :--- |
+| **Frontend & Infra** | Next.js, React, Vite, Tailwind CSS, Vercel, Cloudflare, Sentry |
+| **Auth, Billing & Data** | Clerk, Auth0, Supabase, Stripe, PostHog, Segment, Mixpanel, Plausible |
+| **GTM & Support** | HubSpot, Intercom, Crisp |
+| **DNS Email MX** | Google Workspace, Microsoft 365, Proton Mail, Fastmail |
+| **DNS TXT Verification** | Stripe, HubSpot, Atlassian / Jira, Notion, Slack, PostHog, Resend, Zendesk |
 
-### Workspace Layout Overview
+- **GitHub Velocity & Contributor Mining:** Resolves company GitHub orgs, primary languages, top active repos (stars, open issues, latest push), and top human contributors (filtering out `[bot]` accounts).
+- **Decision-Maker Extraction:** Combines JSON-LD `Person` schemas, `/about` & `/team` leadership text, and GitHub maintainers with confidence labels (`high`, `medium`, `candidate`).
+
+---
+
+### ✍️ 3. Personalised Outbound & Anti-Slop Critic (`outbound.py` + `critic.py`)
+
+Generates crisp, plain-text sequences backed by stored citations—and gates every draft with an automated **0–100 Critic**:
+
+- **Dual Voice Modes:**
+  - **`Founder Outbound` *(default)*:** Written peer-to-peer from **Julius Lipp** directly to the target startup's founder/leader.
+  - **`Demo Pitch Mode`:** Proof-of-work outreach from a GTM Engineer to **Julius Lipp** demonstrating the live pipeline on target accounts.
+- **4-Part Sequence:** `Touch 1 (Day 0 Email)`, `Touch 2 (Day 3 Stack Blueprint)`, `Touch 3 (Day 6 Bump)`, plus an `X / LinkedIn DM`.
+- **100-Point Anti-Slop QA Gate:**
+  - **Brevity (`25 pts`):** Enforces `35–110` word cold-email discipline on Touch 1.
+  - **Cliché Guard (`25 pts`):** Rejects AI slop (*"hope this finds you"*, *"delve"*, *"supercharge"*, *"game-changer"*, *"revolutionize"*, *"synergy"*).
+  - **Entity Grounding (`35 pts`):** Cross-checks cited tools, repos, and `evidence_refs` against stored `AccountDossier` & `BuyingSignal` JSON to catch hallucinations.
+  - **Paywall Alignment (`15 pts`):** Requires a low-friction CTA question and blocks false `"free plan"` promises.
+  - **Auto-Revision:** Under a live LLM, drafts scoring `< 80` get 1 automatic rewrite with exact failure feedback.
+
+---
+
+### 🎴 4. Command Center UI (`frontend/`)
+
+Built in **React 19 + TypeScript + Tailwind CSS** with a dark developer-tool aesthetic:
 
 ```text
 +--------------------+---------------------------------------------------------------+
@@ -119,194 +129,158 @@ flowchart LR
 +--------------------+---------------------------------------------------------------+
 ```
 
-### Detailed View Breakdown
+| View | Key Capabilities |
+| :--- | :--- |
+| **📊 Overview & Runner** | One-click **Test LLM** key check, 5 clickable funnel KPI cards, pipeline launcher (`All Live`, `YC`, `HN`, `Demo`), real-time **SSE** log console, and run history table |
+| **📡 Buying Signals** | Filter by source, category, and ICP score; **Add Custom Target** inline importer; itemized ICP breakdown drawer; **Run Atlas Research & Draft** per account |
+| **🧠 Atlas Dossiers** | Researched account rail, **Recommended TCC Tier** (`$40` / `$100` / `$200/mo`), Tech Stack + DNS MX card, GitHub repo pulse, Decision-Maker cards, and Pain Points vs TCC Workflow Fit |
+| **✉️ Outbound Studio** | Split-pane **Anti-Slop QA Audit** + **Verified Evidence Citations** alongside a 4-tab editable composer (`Touch 1–3` + `DM`), live QA re-scoring on **Save**, **Approve / Reject**, and CSV export |
 
-1. **Overview & Runner ([OverviewPage.tsx](frontend/src/pages/OverviewPage.tsx))**
-   - **Status & Diagnostics Bar:** Displays the resolved LLM provider pill (`LLM: gemini` or `mock`), an interactive **Test LLM** button (`POST /api/llm/test`) to verify your API key in one click, and the safety mode indicator (`SAFE DRY-RUN` / `LIVE SEND`).
-   - **Clickable Funnel KPI Strip:** Five live cards (`Discovered Accounts` with `>=50` high-fit count, `Live Buying Signals`, `Atlas Dossiers`, `Outbound Sequences`, and `Mean Anti-Slop QA`) that route directly to the corresponding workspace view.
-   - **Chained Pipeline Launcher:** Configure **Signal Source** (`All Live Sources`, `YC Directory Only`, `HN "Who is hiring?" Only`, or `Instant Sample Dataset`), optional **YC Batch Filter** (e.g., `fall-2026`), **Accounts Limit** (`3`, `5`, `8`, or `12`), and **Outbound Voice Mode** (`Founder Outbound` vs `Demo Pitch Mode`), then click **Run Chained Pipeline**.
-   - **Live Agent Execution Stream:** 3-stage progress indicator (`1. Buying Signals` → `2. Atlas Research` → `3. Outbound & QA`) paired with a real-time **SSE** monospace console and a **Recent Pipeline Runs** history table.
-
-2. **Buying Signals ([SignalsPage.tsx](frontend/src/pages/SignalsPage.tsx))**
-   - **Filter & Search Bar:** Search by company, domain, or role text (`Enter` or **Search**), and filter by **Source** (`YC Directory`, `HN Who's Hiring`, `Ashby ATS`, `Greenhouse ATS`, `Lever ATS`, `Manual Seed`), **Signal Type** (`Ops / RevOps / EA`, `GTM / SDR / Growth`, `Junior Eng / QA / Support`, `Lean Batch Signal`), and **ICP Score** (`Any`, `>= 50`, `>= 70`).
-   - **Add Custom Target:** Toggleable inline import form (`Company name`, `Domain or URL`, `Signal note` → **Import Target**) for ad-hoc prospects.
-   - **Split Signal Inspector:** Select any account on the left to inspect its **ICP Score Breakdown** (itemized point rules), **Detected Signals** with raw hiring snippets and **View Source** links, and trigger **Run Atlas Research & Draft** or jump via **Open Dossier →**.
-
-3. **Atlas Dossiers ([AccountsPage.tsx](frontend/src/pages/AccountsPage.tsx))**
-   - **Researched Accounts Rail:** Left-side list showing each company's ICP score, domain, recommended TCC tier (`$40/mo`, `$100/mo`, `$200/mo`), and top tech stack tags.
-   - **Intelligence Canvas:**
-     - **Executive Header:** Company summary, YC batch badge, lifecycle status, **Recommended TCC Tier** card, and **Open Outbound Draft →** button.
-     - **Detected Tech Stack & DNS:** Crawled web/SaaS stack chips alongside `Email MX` provider (`Google Workspace`, `Microsoft 365`, etc.) and detected `Pricing` posture (`paid_only`, `freemium`, `demo_only`, `unknown`).
-     - **GitHub Activity:** Direct link to the company org, public repo count, primary languages, and top active repos with star and open-issue counts.
-     - **Decision-Makers:** Discovered founders and engineering maintainers with confidence/source tags (`high (about_page)`, `medium (github_contributor)`), email candidates, and external GitHub / X links.
-     - **Pain Points vs Workflow Fit:** Side-by-side cards pairing observed evidence/impact with concrete The Company Company agent workflows and ROI positioning.
-
-4. **Outbound Studio & Anti-Slop QA ([OutboundPage.tsx](frontend/src/pages/OutboundPage.tsx))**
-   - **Queue & CSV Export Header:** Filter drafts by approval state (`All Statuses`, `Drafts`, `Approved`, `Rejected`) and download ready-to-import CSVs via **Export All CSV** or **Export Approved CSV** (`tcc_outbound_sequences.csv`).
-   - **Action Toolbar:** One-click **Switch to Demo Pitch / Founder Voice** regeneration, **Save**, **Reject**, and **Approve**.
-   - **Split Evidence & Multi-Touch Editor:**
-     - **Left Pane (Audit & Citations):** Displays the **Anti-Slop QA Audit** breakdown (`Touch 1` word count, `Brevity /25`, `No Cliché /25`, `Grounded /35`), any flagged QA warnings, and **Verified Evidence Citations** (`source_type: verified_value`).
-     - **Right Pane (4-Tab Composer):** Edit `Touch 1 (Day 0)` (subject + body), `Touch 2 (Day 3)`, `Touch 3 (Day 6)`, and `X / LinkedIn DM`. Saving edits automatically re-runs the deterministic Critic and updates the QA score.
-
-### Badge & Score Color Legend ([Badges.tsx](frontend/src/components/Badges.tsx))
-
-| Visual Indicator | Emerald | Indigo / Cyan / Blue | Amber | Rose |
-| :--- | :--- | :--- | :--- | :--- |
-| **ICP / QA `ScorePill`** | `>= 80` (Strong fit / QA pass) | `60–79` (Moderate fit) | `< 60` (Needs review) | — |
-| **`StatusBadge`** | `approved`, `exported`, `completed` | `drafted`, `running`, `researched` | `draft` (awaiting review) | `rejected`, `failed` |
-| **`CategoryBadge`** | — | `GTM / SDR` (cyan), `Eng / QA / Support` (blue), `Ops / RevOps` (violet) | — | — |
-
-### Typical 2-Minute Operator Workflow
-1. On **Overview & Runner**, click **Test LLM** to verify your `GEMINI_API_KEY`, select `All Live Sources` (`limit=5`), and click **Run Chained Pipeline**.
-2. Watch the live SSE console step through `Buying Signals` → `Atlas Research` → `Outbound & QA`.
-3. Open **Buying Signals** to inspect raw YC/HN/ATS snippets or add any custom domain via **Add Custom Target**.
-4. Open **Atlas Dossiers** to verify each prospect's tech stack, GitHub repos, and decision-makers, then click **Open Outbound Draft →**.
-5. In **Outbound Studio**, cross-check copy against the **Verified Evidence Citations**, edit if desired, click **Approve**, and hit **Export Approved CSV**.
+**Badge Legend:** `ScorePill` (`>=80` emerald · `60–79` indigo · `<60` amber) · `StatusBadge` (`approved`/`completed` emerald · `drafted`/`researched` indigo/cyan · `draft` amber · `rejected`/`failed` rose).
 
 ---
 
-## API Reference
+## 🤖 Gemini Free Tier Ready (Zero Paid APIs Needed)
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/health` | Service health check |
-| `GET` | `/api/overview` | Funnel KPIs, active LLM provider, dry-run flag, latest run |
-| `GET` | `/api/runs` | List recent pipeline runs |
-| `POST` | `/api/runs` | Start an async chained `1 → 2 → 3` pipeline run |
-| `GET` | `/api/runs/{run_id}/events` | Server-Sent Events (SSE) stream of live pipeline progress |
-| `GET` | `/api/signals` | Filterable list of companies with signals & ICP breakdowns |
-| `POST` | `/api/companies/import` | Seed custom companies by name and website URL |
-| `POST` | `/api/companies/{company_id}/research` | Run Stage 2 research (and optional Stage 3 outbound) for one company |
-| `GET` | `/api/accounts` | List researched companies with dossier summaries |
-| `GET` | `/api/accounts/{company_id}` | Full Atlas dossier, signals, decision-makers, and sequences |
-| `GET` | `/api/outbound` | List outbound sequences with QA scores and grounding refs |
-| `POST` | `/api/outbound/{company_id}/generate` | Regenerate sequence for a company (`founder` or `demo_pitch`) |
-| `PATCH` | `/api/outbound/{seq_id}` | Save edits (re-evaluates QA score) or update `approval_status` |
-| `GET` | `/api/outbound/export` | Download sequences as CSV (`?status=approved` or `?status=all`) |
+Every data source in this pipeline is free/public, and `LLMClient` is tuned specifically for a **Google AI Studio Free Tier key** (`https://aistudio.google.com/apikey`):
+
+- **Gemini 4 Hydrogen First:** Automatically probes free-tier models in order:  
+  `gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-3.1-flash-lite` → `gemini-flash-latest`
+- **Built-In RPM Pacing & `429` Recovery:** Spaces requests (`GEMINI_MIN_INTERVAL_SECONDS=4.0`, ≈ 15 RPM max) with `Retry-After` backoff and automatic fallback on `429`/`404`.
+- **Zero-Key Heuristic Fallback:** If no API key is configured (`LLM_PROVIDER=auto`), runs deterministically in `mock` heuristic mode so you can still crawl live data, build dossiers, and test the UI.
 
 ---
 
-## Environment Configuration (`.env`)
-
-Copy `.env.example` to `.env` (in the repo root or `backend/`) if you want to enable a live LLM or raise API rate limits. **No keys are required to run**—when `LLM_PROVIDER=auto` finds no API keys, the system automatically runs in zero-cost `mock` (grounded heuristic) mode.
-
-### Using a Gemini Free-Tier API Key (Recommended)
-1. Generate a free key in [Google AI Studio](https://aistudio.google.com/apikey).
-2. Copy `.env.example` to `.env` and paste only:
-   ```ini
-   LLM_PROVIDER=auto
-   GEMINI_API_KEY=your_key_here
-   GEMINI_MIN_INTERVAL_SECONDS=4.0
-   ```
-3. **Built-in Free-Tier Protections:**
-   - **Auto-Model Fallback:** When `LLM_MODEL` is blank, `LLMClient` automatically probes active free-tier models in order (`gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-3.1-flash-lite` → `gemini-flash-latest`).
-   - **Rate-Limit Pacing & `429` Recovery:** Requests are paced at `GEMINI_MIN_INTERVAL_SECONDS` (`4.0s` default ≈ 15 RPM max) with automatic retry/backoff and fallback to `gemini-3.1-flash-lite` if `429` occurs.
-   - **Key Verification:** Click **Test LLM** in the Overview header (or `POST /api/llm/test`) before launching a batch run.
-
-| Variable | Default | Purpose |
-| :--- | :--- | :--- |
-| `LLM_PROVIDER` | `auto` | `auto`, `gemini`, `openai`, `anthropic`, `ollama`, or `mock` |
-| `LLM_MODEL` | *(empty)* | Optional model override (Gemini auto-probes `gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-3.1-flash-lite` → `gemini-flash-latest`) |
-| `GEMINI_API_KEY` | *(empty)* | Enables Google Gemini REST JSON generation (Free Tier supported) |
-| `GEMINI_MIN_INTERVAL_SECONDS` | `4.0` | Minimum delay between Gemini calls to stay within free-tier RPM caps |
-| `OPENAI_API_KEY` | *(empty)* | Optional: enables OpenAI REST JSON generation |
-| `ANTHROPIC_API_KEY` | *(empty)* | Optional: enables Anthropic REST JSON generation |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Local Ollama endpoint |
-| `GITHUB_TOKEN` | *(empty)* | Raises GitHub REST API rate limit from `60/hr` to `5,000/hr` |
-| `DRY_RUN` | `true` | Keeps outbound strictly in review/export mode |
-| `DATABASE_URL` | `sqlite:///./gtm_engine.db` | SQLite database location |
-
----
-
-## Quick Start
+## 📦 Installation & Quick Start
 
 ### Prerequisites
-- Python `3.12` (managed with [`uv`](https://docs.astral.sh/uv/))
-- Node.js `20+` and `npm`
+- **Python 3.12** via [`uv`](https://docs.astral.sh/uv/)
+- **Node.js 20+** and **npm**
 
-### 1. Backend Setup
-```powershell
-cd backend
-uv sync --python 3.12
+### 1. Configure Environment (Optional for Live LLM)
+Copy `.env.example` to `.env` (loaded from either root `GTM/.env` or `backend/.env`):
+```ini
+LLM_PROVIDER=auto
+LLM_MODEL=gemini-4-hydrogen
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MIN_INTERVAL_SECONDS=4.0
 ```
 
-### 2. Frontend Setup & Production Build
+### 2. Install & Build
 ```powershell
-cd frontend
+# Backend dependencies
+cd backend
+uv sync --python 3.12
+
+# Frontend dependencies & production bundle
+cd ..\frontend
 npm install
 npm run build
 ```
 
-### 3. Run the Application
+### 3. Run the Command Center
 
-**Single-Server Mode (FastAPI serving API + built `frontend/dist`):**
+**Single-Server Mode (Recommended — serves API + built UI on port `8000`):**
 ```powershell
 cd backend
 uv run python -m uvicorn app.main:app --reload --port 8000
 ```
-Open **`http://127.0.0.1:8000`** in your browser (Swagger API docs at `/docs`).
+Open **`http://127.0.0.1:8000`** (interactive OpenAPI docs at **`/docs`**).
 
-**Two-Terminal Development Mode (Hot-Reload Vite UI):**
+**Two-Terminal Dev Mode (Hot-Reload Vite UI):**
 - Terminal 1 (`backend/`): `uv run python -m uvicorn app.main:app --reload --port 8000`
 - Terminal 2 (`frontend/`): `npm run dev` → open **`http://localhost:5173`**
 
-> **Windows Smart App Control Notes:**
-> - Backend commands use `uv run python -m uvicorn` / `uv run python -m pytest` (invoking signed `python.exe` directly instead of unsigned `.venv\Scripts\*.exe` shims) and pin `sqlalchemy>=2.0.36,<2.1` to avoid unsigned Cython `.pyd` blocks.
-> - Frontend `package.json` maps `"rollup": "npm:@rollup/wasm-node@4.71.0"` and uses pure-JS Tailwind CSS v3 so `vite build` runs without unsigned native `.node` addons.
+---
+
+## ⚙️ Settings & Environment Variables
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `LLM_PROVIDER` | `auto` | `auto`, `gemini`, `openai`, `anthropic`, `ollama`, or `mock` |
+| `LLM_MODEL` | *(empty)* | Optional override (defaults to `gemini-4-hydrogen` chain on Gemini) |
+| `GEMINI_API_KEY` | *(empty)* | Google AI Studio Free Tier key |
+| `GEMINI_MIN_INTERVAL_SECONDS` | `4.0` | Minimum delay between Gemini requests to stay within free-tier RPM |
+| `OPENAI_API_KEY` | *(empty)* | Optional OpenAI JSON mode key (`gpt-4o-mini`) |
+| `ANTHROPIC_API_KEY` | *(empty)* | Optional Anthropic JSON mode key (`claude-3-5-sonnet-latest`) |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Local Ollama endpoint (`llama3.1`) |
+| `GITHUB_TOKEN` | *(empty)* | Optional PAT raising GitHub REST API limit (`60/hr` → `5,000/hr`) |
+| `DRY_RUN` | `true` | Safety lock keeping outbound strictly in review/CSV export mode |
+| `DATABASE_URL` | `sqlite:///./gtm_engine.db` | SQLite WAL database path |
 
 ---
 
-## Testing
+## 🔌 API Endpoints
 
-Run the backend unit and API integration test suite:
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Backend health check |
+| `GET` | `/api/overview` | Funnel metrics, active LLM provider, `dry_run`, latest run |
+| `POST` | `/api/llm/test` | Live JSON ping check for your configured LLM key |
+| `POST` / `GET` | `/api/runs` | Launch a chained `1 → 2 → 3` run or list run history |
+| `GET` | `/api/runs/{run_id}/events` | Server-Sent Events (SSE) live stage & log stream |
+| `GET` | `/api/signals` | Query discovered companies, signals, and ICP score breakdowns |
+| `POST` | `/api/companies/import` | Seed custom target domains |
+| `POST` | `/api/companies/{company_id}/research` | Trigger Stage 2 research + Stage 3 outbound for one company |
+| `GET` | `/api/accounts` & `/api/accounts/{id}` | List researched accounts or fetch full Atlas dossier |
+| `GET` | `/api/outbound` | List drafted sequences with QA breakdowns & evidence refs |
+| `POST` | `/api/outbound/{company_id}/generate` | Regenerate sequence (`founder` or `demo_pitch` mode) |
+| `PATCH` | `/api/outbound/{seq_id}` | Edit copy (auto-recalculates QA score) or approve/reject |
+| `GET` | `/api/outbound/export` | Export `tcc_outbound_sequences.csv` (`?status=approved` or `all`) |
+
+---
+
+## 🧪 Testing
+
 ```powershell
+# Backend unit & API integration tests (13 tests)
 cd backend
 uv run python -m pytest -v
-```
 
-Run TypeScript typechecking and production frontend bundling:
-```powershell
+# Frontend TypeScript check & Vite bundle
 cd frontend
 npm run build
 ```
 
 ---
 
-## Project Structure
+## 🏗️ Architecture
 
 ```text
 GTM/
-├── .env.example
+├── .env.example                    # Environment template (Gemini 4 + optional keys)
 ├── .gitignore
 ├── README.md
+├── media/
+│   └── logo.svg                    # Project emblem
 ├── backend/
-│   ├── pyproject.toml
+│   ├── pyproject.toml              # Python 3.12 deps (SQLAlchemy 2.0 pinned)
 │   ├── app/
 │   │   ├── main.py                 # FastAPI app, CORS, static frontend mount
-│   │   ├── config.py               # Pydantic settings & LLM provider resolution
+│   │   ├── config.py               # Dual-path .env settings & provider resolution
 │   │   ├── db.py                   # SQLite WAL engine & session dependency
-│   │   ├── models.py               # SQLModel tables & API schemas
+│   │   ├── models.py               # SQLModel tables & Pydantic API schemas
 │   │   ├── pipeline/
-│   │   │   ├── orchestrator.py     # Chained 1 -> 2 -> 3 runner + SSE event bus + demo seed
+│   │   │   ├── orchestrator.py     # Chained 1 -> 2 -> 3 runner + SSE event bus
 │   │   │   ├── signals.py          # Workflow 1: YC, HN, Ashby/Greenhouse/Lever, ICP scorer
 │   │   │   ├── research.py         # Workflow 2: Crawler, DNS/tech fingerprinter, GitHub, DMs
-│   │   │   ├── outbound.py         # Workflow 3: Grounded sequence generator
-│   │   │   └── critic.py           # Anti-slop, brevity & grounding evaluator
+│   │   │   ├── outbound.py         # Workflow 3: Grounded sequence writer
+│   │   │   └── critic.py           # Anti-slop, brevity & entity-grounding critic
 │   │   ├── routers/
-│   │   │   ├── runs.py             # Overview KPIs, pipeline runs, SSE stream
-│   │   │   ├── signals.py          # Buying signals feed, CSV/JSON seed import, on-demand research
-│   │   │   ├── accounts.py         # Atlas dossiers & decision-makers
-│   │   │   └── outbound.py         # Outbound sequence review, edits, approval, CSV export
+│   │   │   ├── runs.py             # Overview, pipeline runs, SSE stream, /api/llm/test
+│   │   │   ├── signals.py          # Buying signals feed, seed import, single research
+│   │   │   ├── accounts.py         # Atlas account dossiers & decision-makers
+│   │   │   └── outbound.py         # Sequence review, edits, approval, CSV export
 │   │   └── services/
-│   │       ├── http_client.py      # Polite throttled AsyncClient & domain normalizer
-│   │       └── llm.py              # Gemini / OpenAI / Anthropic / Ollama / Mock JSON adapter
+│   │       ├── http_client.py      # Throttled AsyncClient & canonical domain parser
+│   │       └── llm.py              # Gemini 4 free-tier pacer/fallback + multi-LLM adapter
 │   └── tests/
 │       ├── test_signals.py
 │       ├── test_research.py
 │       ├── test_critic.py
 │       └── test_llm.py
 └── frontend/
-    ├── package.json
+    ├── package.json                # React 19, Vite 6 (@rollup/wasm-node), Tailwind v3
     ├── vite.config.ts
     └── src/
         ├── App.tsx
@@ -318,3 +292,19 @@ GTM/
             ├── AccountsPage.tsx
             └── OutboundPage.tsx
 ```
+
+---
+
+## 🖥️ Platform & Windows App Control Compatibility
+
+| Component | Compatibility Measure | Why |
+| :--- | :--- | :--- |
+| **Backend CLI** | `uv run python -m uvicorn ...` / `pytest` | Invokes signed `python.exe` directly instead of unsigned `.venv\Scripts\*.exe` launchers |
+| **ORM / SQLite** | `sqlalchemy>=2.0.36,<2.1` | Avoids unsigned Cython `.pyd` extensions blocked by Windows Smart App Control |
+| **Frontend Build** | `@rollup/wasm-node@4.71.0` + Tailwind v3 | Pure JS/WASM bundling without unsigned `.node` native addons |
+
+---
+
+<p align="center">
+  Built for lean, signal-driven startup GTM.
+</p>
