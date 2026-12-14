@@ -3,14 +3,15 @@ from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+BACKEND_DIR = Path(__file__).resolve().parents[1]
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables or root .env."""
+    """Application settings loaded from environment variables or .env (root or backend/)."""
 
     model_config = SettingsConfigDict(
-        env_file=str(ROOT_DIR / ".env"),
+        env_file=(str(ROOT_DIR / ".env"), str(BACKEND_DIR / ".env")),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -18,6 +19,7 @@ class Settings(BaseSettings):
     llm_provider: str = "auto"
     llm_model: str = ""
     gemini_api_key: str = ""
+    gemini_min_interval_seconds: float = 4.0
     openai_api_key: str = ""
     anthropic_api_key: str = ""
     ollama_base_url: str = "http://localhost:11434"

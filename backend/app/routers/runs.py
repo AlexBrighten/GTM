@@ -21,6 +21,7 @@ from app.pipeline.orchestrator import (
     subscribe_run_events,
     unsubscribe_run_events,
 )
+from app.services.llm import LLMClient
 
 
 router = APIRouter(prefix="/api", tags=["runs"])
@@ -72,6 +73,12 @@ def get_overview(session: Session = Depends(get_session)):
 def list_runs(session: Session = Depends(get_session)):
     runs = session.exec(select(PipelineRun).order_by(PipelineRun.id.desc()).limit(20)).all()  # type: ignore[arg-type]
     return [_serialize_run(r) for r in runs]
+
+
+@router.post("/llm/test")
+async def test_llm_connection():
+    """Verify configured LLM API key (e.g., Gemini free tier) with a minimal JSON ping."""
+    return await LLMClient().ping()
 
 
 @router.post("/runs")

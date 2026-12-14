@@ -84,13 +84,84 @@ Turns research dossiers into concise, non-generic outreach sequences:
 
 ---
 
-## Dashboard Views (`frontend/`)
+## Command Center UI (`frontend/`)
 
-Built with React 19, TypeScript, Tailwind CSS v3, and Lucide icons:
-1. **Overview & Runner:** Launch chained `1 → 2 → 3` runs (`All Live`, `YC Directory`, `HN Who's Hiring`, or `Instant Demo`), set batch filters and voice mode, and watch real-time **SSE** logs alongside funnel KPIs.
-2. **Buying Signals:** Search and filter discovered startups by source, signal category, and ICP score; inspect itemized score breakdowns and raw hiring snippets; trigger on-demand Atlas research or import custom domains.
-3. **Atlas Dossiers:** Split-pane account intelligence view showing detected tech stack & DNS posture, GitHub velocity and top repos, decision-maker contacts, observed pain points, and recommended TCC workflow matches.
-4. **Outbound Studio:** Side-by-side grounding citations + Anti-Slop QA audit breakdown alongside an editable 4-tab sequence composer (`Touch 1`, `Touch 2`, `Touch 3`, `X / LinkedIn DM`), voice switcher, approve/reject controls, and CSV export.
+Built with React 19, TypeScript, Tailwind CSS v3, and Lucide icons in a dark developer-tool theme (`#090B10` canvas, `#11151E` cards, Inter + JetBrains Mono typography). A persistent left sidebar (`TCC GTM Engine`) provides one-click navigation across 4 interconnected views, collapsing into a compact top bar on mobile viewports.
+
+### UI Navigation & Operator Flow
+
+```mermaid
+flowchart LR
+    OV["1. Overview & Runner\nTest LLM • Launch 1->2->3 • Live SSE"] -->|"Click KPI or inspect hits"| SIG["2. Buying Signals\nFilter ICP • Import Target • Research One"]
+    SIG -->|"Run Atlas Research & Draft / Open Dossier"| ACC["3. Atlas Dossiers\nStack & DNS • GitHub • Decision-Makers"]
+    ACC -->|"Open Outbound Draft"| OUT["4. Outbound Studio\nQA Audit • Edit 4 Touches • Approve & Export CSV"]
+```
+
+### Workspace Layout Overview
+
+```text
++--------------------+---------------------------------------------------------------+
+| TCC GTM Engine     |  GTM Pipeline Command Center       [LLM: gemini] [Test LLM]   |
+| Signals->Atlas->Out|                                              [SAFE DRY-RUN]   |
+|                    |  +------------+ +------------+ +------------+ +-------------+ |
+| > Overview & Runner|  | Discovered | | Live Buy   | | Atlas      | | Outbound    | |
+|   Buying Signals   |  | Accounts   | | Signals    | | Dossiers   | | Sequences   | |
+|   Atlas Dossiers   |  +------------+ +------------+ +------------+ +-------------+ |
+|   Outbound Studio  |                                                               |
+|                    |  +-------------------------+ +------------------------------+ |
+|                    |  | Launch Chained Pipeline | | Live Agent Execution Stream  | |
+|                    |  | - Signal Source         | | [1.Signals]->[2.Atlas]->[QA] | |
+|                    |  | - YC Batch Filter       | | [18:10:02] Scanning live...  | |
+| +----------------+ |  | - Accounts Limit        | | [18:10:08] Crawling domain.. | |
+| | Target Wedge   | |  | - Founder / Demo Voice  | | [18:10:15] Drafted (QA 100)  | |
+| | $40-$200/mo    | |  | [ Run Chained Pipeline ]| |                              | |
+| +----------------+ |  +-------------------------+ +------------------------------+ |
++--------------------+---------------------------------------------------------------+
+```
+
+### Detailed View Breakdown
+
+1. **Overview & Runner ([OverviewPage.tsx](frontend/src/pages/OverviewPage.tsx))**
+   - **Status & Diagnostics Bar:** Displays the resolved LLM provider pill (`LLM: gemini` or `mock`), an interactive **Test LLM** button (`POST /api/llm/test`) to verify your API key in one click, and the safety mode indicator (`SAFE DRY-RUN` / `LIVE SEND`).
+   - **Clickable Funnel KPI Strip:** Five live cards (`Discovered Accounts` with `>=50` high-fit count, `Live Buying Signals`, `Atlas Dossiers`, `Outbound Sequences`, and `Mean Anti-Slop QA`) that route directly to the corresponding workspace view.
+   - **Chained Pipeline Launcher:** Configure **Signal Source** (`All Live Sources`, `YC Directory Only`, `HN "Who is hiring?" Only`, or `Instant Sample Dataset`), optional **YC Batch Filter** (e.g., `fall-2026`), **Accounts Limit** (`3`, `5`, `8`, or `12`), and **Outbound Voice Mode** (`Founder Outbound` vs `Demo Pitch Mode`), then click **Run Chained Pipeline**.
+   - **Live Agent Execution Stream:** 3-stage progress indicator (`1. Buying Signals` → `2. Atlas Research` → `3. Outbound & QA`) paired with a real-time **SSE** monospace console and a **Recent Pipeline Runs** history table.
+
+2. **Buying Signals ([SignalsPage.tsx](frontend/src/pages/SignalsPage.tsx))**
+   - **Filter & Search Bar:** Search by company, domain, or role text (`Enter` or **Search**), and filter by **Source** (`YC Directory`, `HN Who's Hiring`, `Ashby ATS`, `Greenhouse ATS`, `Lever ATS`, `Manual Seed`), **Signal Type** (`Ops / RevOps / EA`, `GTM / SDR / Growth`, `Junior Eng / QA / Support`, `Lean Batch Signal`), and **ICP Score** (`Any`, `>= 50`, `>= 70`).
+   - **Add Custom Target:** Toggleable inline import form (`Company name`, `Domain or URL`, `Signal note` → **Import Target**) for ad-hoc prospects.
+   - **Split Signal Inspector:** Select any account on the left to inspect its **ICP Score Breakdown** (itemized point rules), **Detected Signals** with raw hiring snippets and **View Source** links, and trigger **Run Atlas Research & Draft** or jump via **Open Dossier →**.
+
+3. **Atlas Dossiers ([AccountsPage.tsx](frontend/src/pages/AccountsPage.tsx))**
+   - **Researched Accounts Rail:** Left-side list showing each company's ICP score, domain, recommended TCC tier (`$40/mo`, `$100/mo`, `$200/mo`), and top tech stack tags.
+   - **Intelligence Canvas:**
+     - **Executive Header:** Company summary, YC batch badge, lifecycle status, **Recommended TCC Tier** card, and **Open Outbound Draft →** button.
+     - **Detected Tech Stack & DNS:** Crawled web/SaaS stack chips alongside `Email MX` provider (`Google Workspace`, `Microsoft 365`, etc.) and detected `Pricing` posture (`paid_only`, `freemium`, `demo_only`, `unknown`).
+     - **GitHub Activity:** Direct link to the company org, public repo count, primary languages, and top active repos with star and open-issue counts.
+     - **Decision-Makers:** Discovered founders and engineering maintainers with confidence/source tags (`high (about_page)`, `medium (github_contributor)`), email candidates, and external GitHub / X links.
+     - **Pain Points vs Workflow Fit:** Side-by-side cards pairing observed evidence/impact with concrete The Company Company agent workflows and ROI positioning.
+
+4. **Outbound Studio & Anti-Slop QA ([OutboundPage.tsx](frontend/src/pages/OutboundPage.tsx))**
+   - **Queue & CSV Export Header:** Filter drafts by approval state (`All Statuses`, `Drafts`, `Approved`, `Rejected`) and download ready-to-import CSVs via **Export All CSV** or **Export Approved CSV** (`tcc_outbound_sequences.csv`).
+   - **Action Toolbar:** One-click **Switch to Demo Pitch / Founder Voice** regeneration, **Save**, **Reject**, and **Approve**.
+   - **Split Evidence & Multi-Touch Editor:**
+     - **Left Pane (Audit & Citations):** Displays the **Anti-Slop QA Audit** breakdown (`Touch 1` word count, `Brevity /25`, `No Cliché /25`, `Grounded /35`), any flagged QA warnings, and **Verified Evidence Citations** (`source_type: verified_value`).
+     - **Right Pane (4-Tab Composer):** Edit `Touch 1 (Day 0)` (subject + body), `Touch 2 (Day 3)`, `Touch 3 (Day 6)`, and `X / LinkedIn DM`. Saving edits automatically re-runs the deterministic Critic and updates the QA score.
+
+### Badge & Score Color Legend ([Badges.tsx](frontend/src/components/Badges.tsx))
+
+| Visual Indicator | Emerald | Indigo / Cyan / Blue | Amber | Rose |
+| :--- | :--- | :--- | :--- | :--- |
+| **ICP / QA `ScorePill`** | `>= 80` (Strong fit / QA pass) | `60–79` (Moderate fit) | `< 60` (Needs review) | — |
+| **`StatusBadge`** | `approved`, `exported`, `completed` | `drafted`, `running`, `researched` | `draft` (awaiting review) | `rejected`, `failed` |
+| **`CategoryBadge`** | — | `GTM / SDR` (cyan), `Eng / QA / Support` (blue), `Ops / RevOps` (violet) | — | — |
+
+### Typical 2-Minute Operator Workflow
+1. On **Overview & Runner**, click **Test LLM** to verify your `GEMINI_API_KEY`, select `All Live Sources` (`limit=5`), and click **Run Chained Pipeline**.
+2. Watch the live SSE console step through `Buying Signals` → `Atlas Research` → `Outbound & QA`.
+3. Open **Buying Signals** to inspect raw YC/HN/ATS snippets or add any custom domain via **Add Custom Target**.
+4. Open **Atlas Dossiers** to verify each prospect's tech stack, GitHub repos, and decision-makers, then click **Open Outbound Draft →**.
+5. In **Outbound Studio**, cross-check copy against the **Verified Evidence Citations**, edit if desired, click **Approve**, and hit **Export Approved CSV**.
 
 ---
 
@@ -117,15 +188,29 @@ Built with React 19, TypeScript, Tailwind CSS v3, and Lucide icons:
 
 ## Environment Configuration (`.env`)
 
-Copy `.env.example` to `.env` if you want to enable a live LLM or raise API rate limits. **No keys are required to run**—when `LLM_PROVIDER=auto` finds no API keys, the system automatically runs in zero-cost `mock` (grounded heuristic) mode.
+Copy `.env.example` to `.env` (in the repo root or `backend/`) if you want to enable a live LLM or raise API rate limits. **No keys are required to run**—when `LLM_PROVIDER=auto` finds no API keys, the system automatically runs in zero-cost `mock` (grounded heuristic) mode.
+
+### Using a Gemini Free-Tier API Key (Recommended)
+1. Generate a free key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. Copy `.env.example` to `.env` and paste only:
+   ```ini
+   LLM_PROVIDER=auto
+   GEMINI_API_KEY=your_key_here
+   GEMINI_MIN_INTERVAL_SECONDS=4.0
+   ```
+3. **Built-in Free-Tier Protections:**
+   - **Auto-Model Fallback:** When `LLM_MODEL` is blank, `LLMClient` automatically probes active free-tier models in order (`gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-3.1-flash-lite` → `gemini-flash-latest`).
+   - **Rate-Limit Pacing & `429` Recovery:** Requests are paced at `GEMINI_MIN_INTERVAL_SECONDS` (`4.0s` default ≈ 15 RPM max) with automatic retry/backoff and fallback to `gemini-3.1-flash-lite` if `429` occurs.
+   - **Key Verification:** Click **Test LLM** in the Overview header (or `POST /api/llm/test`) before launching a batch run.
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
 | `LLM_PROVIDER` | `auto` | `auto`, `gemini`, `openai`, `anthropic`, `ollama`, or `mock` |
-| `LLM_MODEL` | *(empty)* | Optional model override (defaults: `gemini-2.5-flash`, `gpt-4o-mini`, `claude-3-5-sonnet-latest`, `llama3.1`) |
-| `GEMINI_API_KEY` | *(empty)* | Enables Google Gemini REST JSON generation |
-| `OPENAI_API_KEY` | *(empty)* | Enables OpenAI REST JSON generation |
-| `ANTHROPIC_API_KEY` | *(empty)* | Enables Anthropic REST JSON generation |
+| `LLM_MODEL` | *(empty)* | Optional model override (Gemini auto-probes `gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-3.1-flash-lite` → `gemini-flash-latest`) |
+| `GEMINI_API_KEY` | *(empty)* | Enables Google Gemini REST JSON generation (Free Tier supported) |
+| `GEMINI_MIN_INTERVAL_SECONDS` | `4.0` | Minimum delay between Gemini calls to stay within free-tier RPM caps |
+| `OPENAI_API_KEY` | *(empty)* | Optional: enables OpenAI REST JSON generation |
+| `ANTHROPIC_API_KEY` | *(empty)* | Optional: enables Anthropic REST JSON generation |
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Local Ollama endpoint |
 | `GITHUB_TOKEN` | *(empty)* | Raises GitHub REST API rate limit from `60/hr` to `5,000/hr` |
 | `DRY_RUN` | `true` | Keeps outbound strictly in review/export mode |
@@ -218,7 +303,8 @@ GTM/
 │   └── tests/
 │       ├── test_signals.py
 │       ├── test_research.py
-│       └── test_critic.py
+│       ├── test_critic.py
+│       └── test_llm.py
 └── frontend/
     ├── package.json
     ├── vite.config.ts

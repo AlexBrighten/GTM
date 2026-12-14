@@ -32,6 +32,25 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
   const [activeStage, setActiveStage] = useState<string>("");
   const [logs, setLogs] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [llmPingMsg, setLlmPingMsg] = useState<string | null>(null);
+  const [testingLlm, setTestingLlm] = useState(false);
+
+  const handleTestLlm = async () => {
+    setTestingLlm(true);
+    setLlmPingMsg(null);
+    try {
+      const res = await api.testLlm();
+      setLlmPingMsg(
+        res.ok
+          ? `Connected: ${res.provider} (${res.model || "default"})`
+          : `Failed (${res.provider}): ${res.error || "check key"}`
+      );
+    } catch (err) {
+      setLlmPingMsg(err instanceof Error ? err.message : "Test failed");
+    } finally {
+      setTestingLlm(false);
+    }
+  };
 
   const loadData = async () => {
     try {
@@ -145,15 +164,29 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
             <span className="font-mono text-slate-200">thecompany.company</span>.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 font-mono text-slate-300">
             LLM: {overview?.active_llm_provider ?? "loading"}
           </span>
+          <button
+            type="button"
+            onClick={() => void handleTestLlm()}
+            disabled={testingLlm}
+            className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-slate-200 hover:border-indigo-500 disabled:opacity-50"
+          >
+            {testingLlm ? "Testing..." : "Test LLM"}
+          </button>
           <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-emerald-300">
             {overview?.dry_run ? "SAFE DRY-RUN" : "LIVE SEND"}
           </span>
         </div>
       </div>
+
+      {llmPingMsg ? (
+        <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-4 py-2.5 font-mono text-xs text-indigo-200">
+          {llmPingMsg}
+        </div>
+      ) : null}
 
       {error ? (
         <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">

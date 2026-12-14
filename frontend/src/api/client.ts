@@ -208,6 +208,11 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   getOverview: () => apiFetch<OverviewMetrics>("/api/overview"),
+  testLlm: () =>
+    apiFetch<{ ok: boolean; provider: string; model: string | null; error: string | null }>(
+      "/api/llm/test",
+      { method: "POST" }
+    ),
   getRuns: () => apiFetch<PipelineRun[]>("/api/runs"),
   startRun: (body: {
     source: string;
