@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Building2, LayoutDashboard, Radar, Send, TerminalSquare } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Building2, ExternalLink, LayoutGrid, Radar, Send } from "lucide-react";
+import { api, OverviewMetrics } from "./api/client";
 import { AccountsPage } from "./pages/AccountsPage";
 import { OutboundPage } from "./pages/OutboundPage";
 import { OverviewPage } from "./pages/OverviewPage";
@@ -11,12 +12,26 @@ export function App() {
   const [tab, setTab] = useState<TabKey>("overview");
   const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null);
   const [outboundCompanyId, setOutboundCompanyId] = useState<number | null>(null);
+  const [overview, setOverview] = useState<OverviewMetrics | null>(null);
 
-  const navItems: Array<{ key: TabKey; label: string; icon: typeof LayoutDashboard }> = [
-    { key: "overview", label: "Overview & Runner", icon: LayoutDashboard },
-    { key: "signals", label: "Buying Signals", icon: Radar },
-    { key: "accounts", label: "Atlas Dossiers", icon: Building2 },
-    { key: "outbound", label: "Outbound Studio", icon: Send },
+  const refreshHeaderMetrics = () => {
+    api
+      .getOverview()
+      .then((ov) => setOverview(ov))
+      .catch(() => {
+        // handled inside page views
+      });
+  };
+
+  useEffect(() => {
+    refreshHeaderMetrics();
+  }, [tab]);
+
+  const navItems: Array<{ key: TabKey; label: string; count?: number; icon: typeof LayoutGrid }> = [
+    { key: "overview", label: "Overview", icon: LayoutGrid },
+    { key: "signals", label: "Buying Signals", count: overview?.total_companies, icon: Radar },
+    { key: "accounts", label: "Atlas Dossiers", count: overview?.researched_accounts, icon: Building2 },
+    { key: "outbound", label: "Outbound Studio", count: overview?.total_drafts, icon: Send },
   ];
 
   const handleOpenAccount = (companyId: number) => {
@@ -30,82 +45,114 @@ export function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#090B10] text-slate-100">
-      {/* Sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-800/80 bg-[#0C0F16] p-4 md:flex">
-        <div className="flex items-center gap-2.5 px-2 py-1.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-            <TerminalSquare className="h-4 w-4" />
+    <div className="min-h-screen bg-black text-[#EDEDED]">
+      {/* Vercel-style Sticky Top Header */}
+      <header className="sticky top-0 z-30 bg-black/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between px-4 sm:px-6">
+          {/* Breadcrumb Team / Project Identity */}
+          <div className="flex items-center gap-2.5 text-sm">
+            <button
+              type="button"
+              onClick={() => setTab("overview")}
+              aria-label="Go to Overview"
+              className="flex items-center justify-center text-white transition hover:opacity-80"
+            >
+              <svg width="20" height="18" viewBox="0 0 76 65" fill="currentColor">
+                <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+              </svg>
+            </button>
+            <span className="text-[#3A3A3A]">/</span>
+            <span className="font-medium text-[#A1A1A1] hidden sm:inline">thecompany.company</span>
+            <span className="text-[#3A3A3A] hidden sm:inline">/</span>
+            <span className="font-semibold tracking-tight text-white">gtm-engine</span>
+            <span className="ml-1 rounded-full border border-[#262626] bg-[#111111] px-2 py-0.5 font-mono text-[10px] font-medium text-[#A1A1A1]">
+              YC F26
+            </span>
           </div>
-          <div>
-            <div className="text-sm font-semibold text-white leading-tight">TCC GTM Engine</div>
-            <div className="font-mono text-[10px] text-slate-400">Signals → Atlas → Outbound</div>
+
+          {/* Right Utility Status Strip */}
+          <div className="flex items-center gap-2 text-xs">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#262626] bg-[#0A0A0A] px-2.5 py-1 font-mono text-[11px] text-[#A1A1A1]">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  overview?.active_llm_provider && overview.active_llm_provider !== "mock"
+                    ? "bg-emerald-400"
+                    : "bg-amber-400"
+                }`}
+              />
+              {overview?.active_llm_provider || "..."}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#262626] bg-[#0A0A0A] px-2.5 py-1 font-mono text-[11px] text-[#D4D4D4]">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              {overview?.dry_run === false ? "Live Send" : "Dry-Run"}
+            </span>
+            <a
+              href="/docs"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1 rounded-md border border-[#262626] bg-[#0A0A0A] px-2.5 py-1 text-xs font-medium text-[#A1A1A1] transition hover:border-[#404040] hover:text-white"
+            >
+              API
+              <ExternalLink className="h-3 w-3" />
+            </a>
           </div>
         </div>
 
-        <nav className="mt-6 flex-1 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setTab(item.key)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  active
-                    ? "bg-indigo-600/15 text-indigo-300 border border-indigo-500/30"
-                    : "text-slate-400 hover:bg-slate-900 hover:text-slate-200 border border-transparent"
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="rounded-lg border border-slate-800 bg-[#090B10] p-3 text-[11px] text-slate-400">
-          <div className="font-medium text-slate-200">Target Wedge</div>
-          <div className="mt-1 leading-relaxed">
-            Built for <span className="font-mono text-slate-200">thecompany.company</span> ($40–$200/mo paid plans, no free tier).
-          </div>
+        {/* Vercel-style Underline Sub-Navigation */}
+        <div className="border-b border-[#1F1F1F]">
+          <nav className="mx-auto flex max-w-[1280px] items-center gap-1 overflow-x-auto px-4 sm:px-6">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setTab(item.key)}
+                  className={`relative flex shrink-0 items-center gap-2 px-3 py-2.5 text-[13px] font-medium transition ${
+                    active ? "text-white" : "text-[#888888] hover:text-[#EDEDED]"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{item.label}</span>
+                  {typeof item.count === "number" ? (
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
+                        active ? "bg-[#262626] text-white" : "bg-[#141414] text-[#888888]"
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  ) : null}
+                  {active ? (
+                    <span className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-white" />
+                  ) : null}
+                </button>
+              );
+            })}
+          </nav>
         </div>
-      </aside>
+      </header>
 
-      {/* Mobile Top Nav */}
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="flex items-center justify-between border-b border-slate-800/80 bg-[#0C0F16] px-4 py-3 md:hidden">
-          <span className="font-semibold text-white">TCC GTM Engine</span>
-          <div className="flex gap-1">
-            {navItems.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setTab(item.key)}
-                className={`rounded px-2 py-1 text-xs ${
-                  tab === item.key ? "bg-indigo-600 text-white" : "text-slate-400"
-                }`}
-              >
-                {item.label.split(" ")[0]}
-              </button>
-            ))}
-          </div>
-        </header>
-
-        <main className="flex-1 p-5 md:p-7 max-w-[1440px] w-full mx-auto">
-          {tab === "overview" ? <OverviewPage onNavigate={setTab} /> : null}
-          {tab === "signals" ? <SignalsPage onOpenAccount={handleOpenAccount} /> : null}
-          {tab === "accounts" ? (
-            <AccountsPage
-              selectedCompanyId={selectedAccountId}
-              onSelectCompany={setSelectedAccountId}
-              onOpenOutbound={handleOpenOutbound}
-            />
-          ) : null}
-          {tab === "outbound" ? <OutboundPage preferredCompanyId={outboundCompanyId} /> : null}
-        </main>
-      </div>
+      {/* Main Centered Container */}
+      <main className="mx-auto max-w-[1280px] px-4 py-7 sm:px-6">
+        {tab === "overview" ? (
+          <OverviewPage onNavigate={setTab} onMetricsChange={refreshHeaderMetrics} />
+        ) : null}
+        {tab === "signals" ? (
+          <SignalsPage onOpenAccount={handleOpenAccount} onDataChange={refreshHeaderMetrics} />
+        ) : null}
+        {tab === "accounts" ? (
+          <AccountsPage
+            selectedCompanyId={selectedAccountId}
+            onSelectCompany={setSelectedAccountId}
+            onOpenOutbound={handleOpenOutbound}
+          />
+        ) : null}
+        {tab === "outbound" ? (
+          <OutboundPage preferredCompanyId={outboundCompanyId} onDataChange={refreshHeaderMetrics} />
+        ) : null}
+      </main>
     </div>
   );
 }

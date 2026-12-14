@@ -107,26 +107,25 @@ Generates crisp, plain-text sequences backed by stored citations—and gates eve
 
 ### 🎴 4. Command Center UI (`frontend/`)
 
-Built in **React 19 + TypeScript + Tailwind CSS** with a dark developer-tool aesthetic:
+Built in **React 19 + TypeScript + Tailwind CSS** in a pure-black **Vercel Dashboard (Geist)** aesthetic with a sticky breadcrumb header, underline sub-navigation tabs, hairline-divided analytics strip, and monochrome action controls:
 
 ```text
-+--------------------+---------------------------------------------------------------+
-| TCC GTM Engine     |  GTM Pipeline Command Center       [LLM: gemini] [Test LLM]   |
-| Signals->Atlas->Out|                                              [SAFE DRY-RUN]   |
-|                    |  +------------+ +------------+ +------------+ +-------------+ |
-| > Overview & Runner|  | Discovered | | Live Buy   | | Atlas      | | Outbound    | |
-|   Buying Signals   |  | Accounts   | | Signals    | | Dossiers   | | Sequences   | |
-|   Atlas Dossiers   |  +------------+ +------------+ +------------+ +-------------+ |
-|   Outbound Studio  |                                                               |
-|                    |  +-------------------------+ +------------------------------+ |
-|                    |  | Launch Chained Pipeline | | Live Agent Execution Stream  | |
-|                    |  | - Signal Source         | | [1.Signals]->[2.Atlas]->[QA] | |
-|                    |  | - YC Batch Filter       | | [18:10:02] Scanning live...  | |
-| +----------------+ |  | - Accounts Limit        | | [18:10:08] Crawling domain.. | |
-| | Target Wedge   | |  | - Founder / Demo Voice  | | [18:10:15] Drafted (QA 100)  | |
-| | $40-$200/mo    | |  | [ Run Chained Pipeline ]| |                              | |
-| +----------------+ |  +-------------------------+ +------------------------------+ |
-+--------------------+---------------------------------------------------------------+
++----------------------------------------------------------------------------------+
+| ▲ / thecompany.company / gtm-engine [YC F26]   [● gemini] [● Dry-Run] [API ↗]    |
+| Overview [ ]   Buying Signals [5]   Atlas Dossiers [3]   Outbound Studio [3]     |
++----------------------------------------------------------------------------------+
+| Overview                                          [Test LLM Key] [Review Drafts↗]|
+| +--------------+ +--------------+ +--------------+ +--------------+ +----------+ |
+| | Discovered   | | Buying       | | Atlas        | | Outbound     | | Mean QA  | |
+| | Accounts     | | Signals      | | Dossiers     | | Sequences    | | Score    | |
+| +--------------+ +--------------+ +--------------+ +--------------+ +----------+ |
+| +-----------------------------------+ +----------------------------------------+ |
+| | Deploy Pipeline Run       1 -> 2 -> 3| | Build & Execution Logs         ● Ready | |
+| | Signal Source / YC Batch / Limit  | | [1.Buying] | [2.Atlas] | [3.Outbound]  | |
+| | Voice: [Founder] [Demo Pitch]     | | 1  02:10:01 Launching chained run...   | |
+| | [    ▶ Run Chained Pipeline     ] | | 2  02:10:15 Drafted sequence (QA 100)  | |
+| +-----------------------------------+ +----------------------------------------+ |
++----------------------------------------------------------------------------------+
 ```
 
 | View | Key Capabilities |
