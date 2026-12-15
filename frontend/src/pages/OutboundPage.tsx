@@ -239,7 +239,7 @@ export function OutboundPage({ preferredCompanyId, onDataChange }: OutboundPageP
                       ) : (
                         <RefreshCw className="h-3.5 w-3.5" />
                       )}
-                      {selected.sender_mode === "founder" ? "Demo Pitch" : "Founder"} Voice
+                      {selected.sender_mode === "founder" ? "Audit / Demo" : "Direct Pitch"} Voice
                     </button>
                     <button
                       type="button"

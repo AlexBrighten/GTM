@@ -105,7 +105,7 @@ def get_account_detail(company_id: int, session: Session = Depends(get_session))
                 "dns_info": json.loads(dossier.dns_info_json or "{}"),
                 "github_metrics": json.loads(dossier.github_metrics_json or "{}"),
                 "pain_points": json.loads(dossier.pain_points_json or "[]"),
-                "tcc_workflow_matches": json.loads(dossier.tcc_workflow_matches_json or "[]"),
+                "workflow_matches": json.loads(dossier.workflow_matches_json or "[]"),
                 "recommended_tier": dossier.recommended_tier,
                 "citations": json.loads(dossier.citations_json or "[]"),
                 "llm_mode": dossier.llm_mode,

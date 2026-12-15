@@ -276,8 +276,8 @@ export function SignalsPage({ onOpenAccount, onDataChange }: SignalsPageProps) {
                     <Sparkles className="h-3.5 w-3.5" />
                   )}
                   {researchingId === selected.id
-                    ? "Running Atlas Research..."
-                    : "Run Atlas Research & Draft"}
+                    ? "Running Research..."
+                    : "Run Research & Draft"}
                 </button>
                 {selected.status !== "discovered" ? (
                   <button

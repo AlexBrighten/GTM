@@ -1,7 +1,7 @@
 [project]
-name = "tcc-gtm-engine"
-version = "0.1.0"
-description = "Chained Buying Signal, Account Research, and Grounded Outbound Engine for The Company Company"
+name = "gtm-pitch-engine"
+version = "0.2.0"
+description = "Reusable Buying Signal, Account Research, and Grounded Outbound GTM Pitch Engine"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "beautifulsoup4>=4.12.3",

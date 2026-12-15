@@ -97,7 +97,7 @@ class CandidateAccount:
 
 
 def classify_role_text(text: str) -> tuple[str, int]:
-    """Classify a job title or hiring snippet into a TCC ICP signal bucket."""
+    """Classify a job title or hiring snippet into a GTM ICP signal bucket."""
     lower = (text or "").lower()
     for category, weight, keywords in ROLE_RULES:
         if any(kw in lower for kw in keywords):
@@ -408,7 +408,7 @@ async def fetch_hn_candidates(http: PoliteAsyncHTTP, limit: int = 20) -> list[Ca
 
 
 def score_candidate(account: CandidateAccount) -> tuple[int, list[str]]:
-    """Compute deterministic 0-100 ICP score and itemized reasons for TCC."""
+    """Compute deterministic 0-100 ICP score and itemized reasons for lean B2B startups."""
     score = 0
     reasons: list[str] = []
 

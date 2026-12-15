@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.db import init_db
-from app.routers import accounts, outbound, runs, signals
+from app.routers import accounts, outbound, profiles, runs, signals
 
 
 @asynccontextmanager
@@ -15,8 +15,8 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="The Company Company — GTM Signal & Outbound Engine",
-    version="0.1.0",
+    title="GTM Pitch Engine — Signal, Research & Outbound API",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
@@ -32,6 +32,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(profiles.router)
 app.include_router(runs.router)
 app.include_router(signals.router)
 app.include_router(accounts.router)

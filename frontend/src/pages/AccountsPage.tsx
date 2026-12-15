@@ -16,12 +16,14 @@ interface AccountsPageProps {
   selectedCompanyId: number | null;
   onSelectCompany: (id: number) => void;
   onOpenOutbound: (companyId: number) => void;
+  activeProductName?: string;
 }
 
 export function AccountsPage({
   selectedCompanyId,
   onSelectCompany,
   onOpenOutbound,
+  activeProductName,
 }: AccountsPageProps) {
   const [accounts, setAccounts] = useState<AccountSummary[]>([]);
   const [detail, setDetail] = useState<AccountDetail | null>(null);
@@ -55,9 +57,9 @@ export function AccountsPage({
   return (
     <div className="space-y-5">
       <div className="border-b border-[#1F1F1F] pb-5">
-        <h1 className="text-2xl font-semibold tracking-tight text-white">Atlas Dossiers</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-white">Account Dossiers</h1>
         <p className="mt-1 text-sm text-[#888888]">
-          Crawled tech stacks, DNS posture, GitHub velocity, decision-makers, and TCC agent fit.
+          Crawled tech stacks, DNS posture, GitHub velocity, decision-makers, and pitch fit.
         </p>
       </div>
 
@@ -114,7 +116,7 @@ export function AccountsPage({
         <div className="space-y-4 lg:col-span-8">
           {!detail || !dossier ? (
             <Card className="p-12 text-center text-xs text-[#666666]">
-              {loadingDetail ? "Loading Atlas dossier..." : "Select a researched company to view its dossier."}
+              {loadingDetail ? "Loading account dossier..." : "Select a researched company to view its dossier."}
             </Card>
           ) : (
             <>
@@ -291,7 +293,7 @@ export function AccountsPage({
                 </div>
               </Card>
 
-              {/* Pain Points & TCC Agent Matches */}
+              {/* Pain Points & Solution Fit */}
               <div className="grid gap-4 md:grid-cols-2">
                 <Card className="p-5">
                   <div className="flex items-center gap-2 text-sm font-semibold tracking-tight text-white">
@@ -315,10 +317,10 @@ export function AccountsPage({
                 <Card className="p-5">
                   <div className="flex items-center gap-2 text-sm font-semibold tracking-tight text-white">
                     <Bot className="h-4 w-4 text-emerald-400" />
-                    The Company Company Fit
+                    {activeProductName ? `${activeProductName} Fit` : "Solution Fit"}
                   </div>
                   <div className="mt-3 space-y-3">
-                    {dossier.tcc_workflow_matches.map((wf, i) => (
+                    {dossier.workflow_matches.map((wf, i) => (
                       <div
                         key={i}
                         className="rounded-md border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs"

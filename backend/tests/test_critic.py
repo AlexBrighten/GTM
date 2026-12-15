@@ -25,7 +25,7 @@ def _sample_records():
         summary="Acme Ops automates logistics billing on Next.js and PostHog.",
         tech_stack_json=json.dumps(["Next.js", "PostHog", "Google Workspace"]),
         github_metrics_json=json.dumps({"found": True, "top_repos": [{"name": "acme-core"}]}),
-        recommended_tier="$100/mo",
+        recommended_tier="Growth",
     )
     signals = [
         BuyingSignal(
@@ -47,8 +47,8 @@ def test_critic_accepts_grounded_concise_draft():
         "Hey Sam,\n\n"
         "Saw Acme Ops is hiring an Operations Coordinator (Fall 2026) and running Next.js + PostHog "
         "alongside your acme-core repo.\n\n"
-        "Before adding full-time headcount, teams spin up 24/7 agents in isolated Linux sandboxes "
-        "through The Company Company at $100/mo (7-day Pro trial available) to handle inbox and ops workflows.\n\n"
+        "Before adding full-time headcount, teams use FlowPilot to automate inbox and operational workflows "
+        "starting at $99/mo (7-day pilot available).\n\n"
         "Open to a 3-minute walkthrough tailored to acmeops.ai?"
     )
     res = evaluate_outbound_sequence(
@@ -57,12 +57,13 @@ def test_critic_accepts_grounded_concise_draft():
         signals=signals,
         subject_1="Acme Ops / operations coordinator",
         body_1=body_1,
-        body_2="1. Connect Next.js + PostHog signals 2. Run acme-core PR triage.",
+        body_2="1. Connect Next.js + PostHog signals 2. Automate acme-core PR triage.",
         body_3="Worth a quick look this week?",
         evidence_refs=[
             {"claim": "Hiring Ops Coordinator", "source_type": "ashby", "verified_value": "Operations Coordinator"},
             {"claim": "Next.js detected", "source_type": "tech_stack", "verified_value": "Next.js"},
         ],
+        has_free_tier=False,
     )
     assert res.passed is True
     assert res.qa_score >= 90
@@ -86,6 +87,7 @@ def test_critic_rejects_cliches_and_ungrounded_refs():
         evidence_refs=[
             {"claim": "Fake Kubernetes cluster", "source_type": "tech_stack", "verified_value": "Kubernetes"}
         ],
+        has_free_tier=False,
     )
     assert res.passed is False
     assert res.qa_score < 60
@@ -93,8 +95,25 @@ def test_critic_rejects_cliches_and_ungrounded_refs():
     assert any("Ungrounded evidence citations" in r for r in res.failure_reasons)
     assert any("free plan" in r.lower() for r in res.failure_reasons)
 
+    # Free plan language is allowed when the pitch profile explicitly supports a free tier
+    res_free_ok = evaluate_outbound_sequence(
+        company=comp,
+        dossier=dossier,
+        signals=signals,
+        subject_1="Acme Ops / operations coordinator",
+        body_1=(
+            "Hey Sam, saw Acme Ops is hiring an Operations Coordinator on Next.js and acme-core. "
+            "Try our free plan on acmeops.ai?"
+        ),
+        body_2="Next.js + acme-core workflow breakdown.",
+        body_3="Thoughts?",
+        evidence_refs=[],
+        has_free_tier=True,
+    )
+    assert not any("free plan" in r.lower() for r in res_free_ok.failure_reasons)
 
-def test_api_import_and_export_smoke():
+
+def test_api_profiles_import_and_export_smoke():
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
@@ -112,6 +131,30 @@ def test_api_import_and_export_smoke():
             health = client.get("/api/health")
             assert health.status_code == 200
             assert health.json() == {"status": "ok"}
+
+            # Create and activate a custom pitch profile
+            prof = client.post(
+                "/api/profiles",
+                json={
+                    "name": "DevTools Q1 Pitch",
+                    "product_name": "ShipFast AI",
+                    "product_domain": "shipfast.dev",
+                    "sender_name": "Taylor",
+                    "sender_role": "GTM Lead",
+                    "value_prop": "Automate QA and triage bottlenecks.",
+                    "pricing_summary": "Free tier + $49/mo Pro",
+                    "has_free_tier": True,
+                    "cta_prompt": "Want a quick demo for {domain}?",
+                    "activate": True,
+                },
+            )
+            assert prof.status_code == 200
+            assert prof.json()["is_active"] is True
+            assert prof.json()["product_name"] == "ShipFast AI"
+
+            ov = client.get("/api/overview")
+            assert ov.status_code == 200
+            assert ov.json()["active_profile"]["product_name"] == "ShipFast AI"
 
             imp = client.post(
                 "/api/companies/import",

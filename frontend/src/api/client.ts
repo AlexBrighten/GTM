@@ -1,3 +1,20 @@
+export interface PitchProfile {
+  id: number;
+  name: string;
+  slug: string;
+  product_name: string;
+  product_domain: string;
+  sender_name: string;
+  sender_role: string;
+  value_prop: string;
+  pricing_summary: string;
+  has_free_tier: boolean;
+  target_roles: string[];
+  cta_prompt: string;
+  is_active: boolean;
+  updated_at: string;
+}
+
 export interface OverviewMetrics {
   total_companies: number;
   high_fit_companies: number;
@@ -8,6 +25,7 @@ export interface OverviewMetrics {
   avg_qa_score: number;
   active_llm_provider: string;
   dry_run: boolean;
+  active_profile: PitchProfile | null;
   latest_run: PipelineRun | null;
 }
 
@@ -128,7 +146,7 @@ export interface AccountDetail {
       }>;
     };
     pain_points: Array<{ title: string; evidence: string; impact: string }>;
-    tcc_workflow_matches: Array<{
+    workflow_matches: Array<{
       agent_role: string;
       workflow_pitch: string;
       replaces_or_defers: string;
@@ -213,6 +231,45 @@ export const api = {
       "/api/llm/test",
       { method: "POST" }
     ),
+  listProfiles: () => apiFetch<PitchProfile[]>("/api/profiles"),
+  createProfile: (body: {
+    name: string;
+    product_name: string;
+    product_domain: string;
+    sender_name: string;
+    sender_role: string;
+    value_prop: string;
+    pricing_summary: string;
+    has_free_tier: boolean;
+    cta_prompt: string;
+    activate?: boolean;
+  }) =>
+    apiFetch<PitchProfile>("/api/profiles", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  updateProfile: (
+    profileId: number,
+    body: Partial<{
+      name: string;
+      product_name: string;
+      product_domain: string;
+      sender_name: string;
+      sender_role: string;
+      value_prop: string;
+      pricing_summary: string;
+      has_free_tier: boolean;
+      cta_prompt: string;
+    }>
+  ) =>
+    apiFetch<PitchProfile>(`/api/profiles/${profileId}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+  activateProfile: (profileId: number) =>
+    apiFetch<PitchProfile>(`/api/profiles/${profileId}/activate`, {
+      method: "POST",
+    }),
   getRuns: () => apiFetch<PipelineRun[]>("/api/runs"),
   startRun: (body: {
     source: string;
@@ -220,6 +277,7 @@ export const api = {
     limit_accounts: number;
     min_icp_score: number;
     sender_mode: string;
+    profile_id?: number | null;
     use_demo_fallback: boolean;
   }) =>
     apiFetch<PipelineRun>("/api/runs", {

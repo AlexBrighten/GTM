@@ -10,12 +10,14 @@ from pydantic import BaseModel
 from sqlmodel import Session, select
 
 from app.config import get_settings
+from app.db import ensure_default_profile
 from app.models import (
     AccountDossier,
     BuyingSignal,
     Company,
     DecisionMaker,
     OutboundSequence,
+    PitchProfile,
     utcnow,
 )
 from app.pipeline.signals import (
@@ -74,7 +76,7 @@ TARGET_SUBPAGE_KEYWORDS = ("about", "team", "company", "career", "job", "pricing
 class DossierSynthesisOutput(BaseModel):
     summary: str
     pain_points: list[dict[str, str]]
-    tcc_workflow_matches: list[dict[str, str]]
+    workflow_matches: list[dict[str, str]]
     recommended_tier: str
 
 
@@ -426,13 +428,15 @@ def _heuristic_dossier(
     dns_info: dict[str, Any],
     github_metrics: dict[str, Any],
     pricing_model: str,
+    profile: PitchProfile,
 ) -> DossierSynthesisOutput:
-    """Build deterministic evidence-backed dossier when no live LLM key is configured."""
+    """Build deterministic evidence-backed dossier tailored to the active PitchProfile."""
     signal_titles = [s.title for s in signals[:3]]
     stack_str = ", ".join(tech_stack[:5]) if tech_stack else "modern web stack"
     email_prov = dns_info.get("email_provider") or "workspace email"
     gh_langs = ", ".join(github_metrics.get("top_languages") or [])
     top_repo = (github_metrics.get("top_repos") or [{}])[0].get("name")
+    product_name = profile.product_name or "Your solution"
 
     summary = (
         f"{company.name} ({company.domain}) is "
@@ -447,15 +451,15 @@ def _heuristic_dossier(
             {
                 "title": "Scaling headcount for repeatable operational/GTM workflows",
                 "evidence": f"Detected active signal(s): {'; '.join(signal_titles)}.",
-                "impact": "Full-time hires add $60k-$120k/yr overhead plus onboarding lag for a lean team.",
+                "impact": "Full-time hires add recruiting lag and $60k-$120k/yr fixed overhead for a lean team.",
             }
         )
     if github_metrics.get("found") and top_repo:
         pain_points.append(
             {
-                "title": "Engineering context-switching across PR triage and maintenance",
+                "title": "Engineering context-switching across maintenance and delivery",
                 "evidence": f"GitHub org '{github_metrics.get('org')}' actively pushes to {top_repo} ({gh_langs or 'codebase'}).",
-                "impact": "Founders and senior engineers lose shipping velocity to routine bug triage and CI fixes.",
+                "impact": "Founders and senior engineers lose shipping velocity to manual triage and operational drag.",
             }
         )
     if not pain_points:
@@ -474,52 +478,61 @@ def _heuristic_dossier(
     if "OPS_REVOPS_EA" in cats or "GTM_SDR_GROWTH" in cats:
         workflow_matches.append(
             {
-                "agent_role": "Atlas (Account Research & Outbound Ops Agent)",
-                "workflow_pitch": f"connect to {email_prov} and CRM/Slack to run account enrichment and outbound follow-ups 24/7",
+                "agent_role": f"{product_name} — Ops & GTM Workflow",
+                "workflow_pitch": f"streamline account research, CRM hygiene, and outbound follow-ups alongside {email_prov}",
                 "replaces_or_defers": "Defers dedicated Ops Coordinator / SDR hire",
             }
         )
     if "ENG_JUNIOR_QA_SUPPORT" in cats or github_metrics.get("found"):
         workflow_matches.append(
             {
-                "agent_role": "Linux Sandbox Coding & PR Agent",
-                "workflow_pitch": f"autonomously reproduce issues, run tests, and open PRs in {top_repo or 'your GitHub repos'}",
+                "agent_role": f"{product_name} — Engineering & Support Fit",
+                "workflow_pitch": f"accelerate issue triage and workflows around {top_repo or web_stack_short}",
                 "replaces_or_defers": "Defers junior/QA engineering capacity",
             }
         )
     if not workflow_matches:
         workflow_matches.append(
             {
-                "agent_role": "Shared-Memory Startup Ops Crew",
-                "workflow_pitch": f"unify tasks across {email_prov}, Slack, and {web_stack_short} inside one shared agent runtime",
-                "replaces_or_defers": "Replaces fragmented manual ops tooling",
+                "agent_role": f"{product_name} — Core Platform Fit",
+                "workflow_pitch": f"unify workflows across {email_prov} and {web_stack_short} ({profile.value_prop[:90]})",
+                "replaces_or_defers": "Reduces manual cross-tool overhead",
             }
         )
 
     team_sz = company.team_size or 8
-    recommended_tier = "$40/mo" if team_sz <= 3 else ("$100/mo" if team_sz <= 15 else "$200/mo")
+    recommended_tier = "Starter" if team_sz <= 5 else ("Growth" if team_sz <= 20 else "Scale")
     if pricing_model == "paid_only":
         pain_points.append(
             {
-                "title": "Self-serve paid motion without free tier friction tolerance",
-                "evidence": f"{company.domain} already uses a paid-only model; founders understand paid ROI.",
-                "impact": "Direct fit for The Company Company's $40-$200/mo Pro/Max tiers (with 7-day $20 usage trial).",
+                "title": "Self-serve paid buyer profile",
+                "evidence": f"{company.domain} uses a paid-only model; leadership is accustomed to software ROI.",
+                "impact": f"Strong commercial alignment for {product_name} ({profile.pricing_summary}).",
             }
         )
 
     return DossierSynthesisOutput(
         summary=summary,
         pain_points=pain_points,
-        tcc_workflow_matches=workflow_matches,
+        workflow_matches=workflow_matches,
         recommended_tier=recommended_tier,
     )
 
 
-async def research_company(session: Session, company_id: int) -> AccountDossier:
-    """Run Workflow 2 (Atlas-style Account Research Agent) for a single Company."""
+async def research_company(
+    session: Session,
+    company_id: int,
+    profile_id: int | None = None,
+) -> AccountDossier:
+    """Run Workflow 2 (Account Research Agent) for a single Company."""
     company = session.get(Company, company_id)
     if company is None:
         raise ValueError(f"Company {company_id} not found")
+    profile = (
+        session.get(PitchProfile, profile_id)
+        if profile_id is not None
+        else None
+    ) or ensure_default_profile(session)
 
     async with PoliteAsyncHTTP() as http:
         crawl_res, dns_res = await asyncio.gather(
@@ -663,14 +676,21 @@ async def research_company(session: Session, company_id: int) -> AccountDossier:
 
     if llm.is_live():
         system_prompt = (
-            "You are Atlas, an AI account research agent for The Company Company (thecompany.company). "
+            f"You are an AI GTM account research analyst evaluating prospects for {profile.product_name} "
+            f"({profile.product_domain or 'B2B product'}). Value proposition: {profile.value_prop} "
+            f"Pricing: {profile.pricing_summary}. "
             "Given factual crawled evidence (buying signals, tech stack, DNS, GitHub activity, snippets), "
             "output strict JSON matching keys: summary (str), pain_points (list of {title, evidence, impact}), "
-            "tcc_workflow_matches (list of {agent_role, workflow_pitch, replaces_or_defers}), "
-            "recommended_tier ('$40/mo' | '$100/mo' | '$200/mo'). "
+            "workflow_matches (list of {agent_role, workflow_pitch, replaces_or_defers}), "
+            "recommended_tier ('Starter' | 'Growth' | 'Scale'). "
             "NEVER invent tools, job titles, or repos absent from the input."
         )
         user_payload = {
+            "pitch_profile": {
+                "product_name": profile.product_name,
+                "value_prop": profile.value_prop,
+                "pricing_summary": profile.pricing_summary,
+            },
             "company": company.name,
             "domain": company.domain,
             "yc_batch": company.yc_batch,
@@ -696,6 +716,7 @@ async def research_company(session: Session, company_id: int) -> AccountDossier:
             dns_info=dns_res,
             github_metrics=gh_res,
             pricing_model=crawl_res.get("pricing_model") or "unknown",
+            profile=profile,
         )
         llm_mode = "heuristic"
 
@@ -719,7 +740,7 @@ async def research_company(session: Session, company_id: int) -> AccountDossier:
         dossier.dns_info_json = json.dumps(dns_res)
         dossier.github_metrics_json = json.dumps(gh_res)
         dossier.pain_points_json = json.dumps(synthesized.pain_points)
-        dossier.tcc_workflow_matches_json = json.dumps(synthesized.tcc_workflow_matches)
+        dossier.workflow_matches_json = json.dumps(synthesized.workflow_matches)
         dossier.recommended_tier = synthesized.recommended_tier
         dossier.citations_json = json.dumps(citations[:8])
         dossier.llm_mode = llm_mode
@@ -733,7 +754,7 @@ async def research_company(session: Session, company_id: int) -> AccountDossier:
             dns_info_json=json.dumps(dns_res),
             github_metrics_json=json.dumps(gh_res),
             pain_points_json=json.dumps(synthesized.pain_points),
-            tcc_workflow_matches_json=json.dumps(synthesized.tcc_workflow_matches),
+            workflow_matches_json=json.dumps(synthesized.workflow_matches),
             recommended_tier=synthesized.recommended_tier,
             citations_json=json.dumps(citations[:8]),
             llm_mode=llm_mode,

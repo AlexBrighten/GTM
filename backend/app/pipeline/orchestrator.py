@@ -153,7 +153,7 @@ async def execute_chained_run(
                 run_id,
                 "log",
                 {
-                    "message": f"Stage 1 complete: {len(companies)} accounts captured, {len(qualified)} qualified for Atlas research.",
+                    "message": f"Stage 1 complete: {len(companies)} accounts captured, {len(qualified)} qualified for research.",
                     "discovered": len(companies),
                     "qualified": len(qualified),
                 },
@@ -166,7 +166,7 @@ async def execute_chained_run(
             await _emit(
                 run_id,
                 "stage",
-                {"stage": "research", "message": f"Running Atlas-style research across {len(qualified)} accounts..."},
+                {"stage": "research", "message": f"Running deep account research across {len(qualified)} accounts..."},
             )
 
             researched_ids: list[int] = []
@@ -178,7 +178,7 @@ async def execute_chained_run(
                     "log",
                     {"message": f"[{idx}/{len(qualified)}] Crawling {comp.domain}, DNS, GitHub & team intel..."},
                 )
-                await research_company(session, comp.id)
+                await research_company(session, comp.id, profile_id=run.profile_id)
                 researched_ids.append(comp.id)
 
             # Stage 3: Personalized Outbound + Critic QA
@@ -193,7 +193,9 @@ async def execute_chained_run(
 
             qa_scores: list[int] = []
             for idx, cid in enumerate(researched_ids, start=1):
-                seq = await generate_outbound_for_company(session, cid, sender_mode=sender_mode)
+                seq = await generate_outbound_for_company(
+                    session, cid, sender_mode=sender_mode, profile_id=run.profile_id
+                )
                 qa_scores.append(seq.qa_score)
                 comp = session.get(Company, cid)
                 await _emit(

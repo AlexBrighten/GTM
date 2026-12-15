@@ -3,7 +3,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session, select
 
-from app.db import get_session
+from app.db import ensure_default_profile, get_session
 from app.models import BuyingSignal, Company, CompanySeedItem
 from app.pipeline.outbound import generate_outbound_for_company
 from app.pipeline.research import research_company
@@ -124,9 +124,12 @@ async def trigger_company_research(
     comp = session.get(Company, company_id)
     if comp is None:
         raise HTTPException(status_code=404, detail="Company not found")
-    dossier = await research_company(session, company_id)
+    profile = ensure_default_profile(session)
+    dossier = await research_company(session, company_id, profile_id=profile.id)
     seq_id = None
     if generate_outbound:
-        seq = await generate_outbound_for_company(session, company_id, sender_mode=sender_mode)
+        seq = await generate_outbound_for_company(
+            session, company_id, sender_mode=sender_mode, profile_id=profile.id
+        )
         seq_id = seq.id
     return {"company_id": company_id, "dossier_id": dossier.id, "sequence_id": seq_id}

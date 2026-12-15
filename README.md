@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="media/logo.svg" width="110" alt="TCC GTM Engine Logo" />
+  <img src="media/logo.svg" width="110" alt="GTM Pitch Engine Logo" />
 </p>
 
-<h1 align="center">TCC GTM Engine</h1>
+<h1 align="center">GTM Pitch Engine</h1>
 
 <p align="center">
-  <strong>Chained buying signals, Atlas-style account research, and anti-slop outbound for lean startup teams.</strong><br/>
-  Built for <a href="https://www.thecompany.company">The Company Company</a> — turning live hiring intent into citation-grounded founder outreach.
+  <strong>A reusable buying-signal, account research, and anti-slop outbound workbench for any B2B GTM pitch.</strong><br/>
+  Configure your product, value prop, pricing rules, and persona — then turn live hiring intent into citation-grounded outreach.
 </p>
 
 <p align="center">
@@ -14,32 +14,34 @@
   <img src="https://img.shields.io/badge/FastAPI-SQLite%20WAL-009688?logo=fastapi&logoColor=white" alt="FastAPI + SQLite" />
   <img src="https://img.shields.io/badge/React-19%20%2B%20Vite-61DAFB?logo=react&logoColor=black" alt="React 19 + Vite" />
   <img src="https://img.shields.io/badge/Gemini-4%20Hydrogen%20Free-4285F4?logo=googlegemini&logoColor=white" alt="Gemini 4 Hydrogen" />
-  <img src="https://img.shields.io/badge/Tests-13%20Passing-10B981" alt="13 Tests Passing" />
+  <img src="https://img.shields.io/badge/Multi--Pitch-Profiles-10B981" alt="Multi-Pitch Profiles" />
 </p>
 
 ---
 
-## Why TCC GTM Engine?
+## Why GTM Pitch Engine?
 
-Generic cold emails hit a brick wall when a product has **no free plan**:
+Generic outbound templates fail because they ignore **timing**, **stack context**, and **real buyer friction**:
 
 ```text
-Cold prospect lands on thecompany.company -> sees $40–$200/mo paid checkout -> bounces
+Generic cold spray -> zero context on open roles or stack -> ignored or rejected
 ```
 
-For a lean technical founder like **Julius Lipp** at **The Company Company** (`thecompany.company`, YC Fall 2026), spraying generic templates wastes time and burns high-fit founder attention. **TCC GTM Engine chains three automated workflows into one Command Center** so every single message starts with a live operational bottleneck and verified stack proof:
+**GTM Pitch Engine** is a company-agnostic, multi-profile outbound workstation you can reuse across **any SaaS product, startup launch, or GTM consulting pitch**. Switch or create a **Pitch Profile** in the top header (`Product`, `Value Prop`, `Pricing Rules`, `Sender Persona`, `CTA`), then chain three automated workflows end-to-end:
 
-1. **Catch startups right as they try to hire** Ops Coordinators, SDRs, or Junior Engineers (`yc-oss`, Hacker News, Ashby, Greenhouse, Lever).
-2. **Run Atlas-style account intelligence** across their live site, DNS MX/TXT records, GitHub velocity, and founder profiles.
-3. **Draft & QA-audit personalized outreach** showing how 24/7 autonomous agents in Linux sandboxes replace or defer that hire for `$40–$200/mo` (with a 7-day Pro trial).
+1. **Detect live buying signals** as startups post Ops, SDR/GTM, or Engineering roles (`yc-oss`, Hacker News, Ashby, Greenhouse, Lever).
+2. **Build evidence-backed Account Dossiers** from live websites, DNS MX/TXT records, GitHub activity, and leadership pages.
+3. **Draft & QA-audit personalized outreach** aligned to your Pitch Profile's pricing rules and value proposition.
 
 ---
 
-## ✨ What's Inside (3 Chained Workflows)
+## ✨ How the 3 Workflows Chain Together
 
 ```mermaid
 flowchart LR
-    S1["1. Buying Signal Engine\nYC • HN • Ashby • Greenhouse • Lever"] -->|"ICP Score 0-100"| S2["2. Atlas Research Agent\nWeb • DNS • GitHub • Founders"]
+    PROF["Pitch Profile\nProduct • Value Prop • Pricing • CTA"] --> S2
+    PROF --> S3
+    S1["1. Buying Signal Engine\nYC • HN • Ashby • Greenhouse • Lever"] -->|"ICP Score 0-100"| S2["2. AI Account Research Agent\nWeb • DNS • GitHub • Decision-Makers"]
     S2 -->|"AccountDossier + Citations"| S3["3. Outbound & Anti-Slop Critic\n3-Touch Email • DM • QA Audit"]
     S3 -->|"Human Review"| EXP["Approved CSV Export"]
 ```
@@ -47,6 +49,16 @@ flowchart LR
 ---
 
 ## 🚀 Features
+
+### 🧩 0. Reusable Pitch Profiles (`profiles.py`)
+
+Run multiple GTM campaigns or client pitches from one dashboard without editing code:
+
+- **Configurable Offer Context:** Store `name`, `product_name`, `product_domain`, `sender_name`, `sender_role`, `value_prop`, `pricing_summary`, `has_free_tier`, and `cta_prompt` (with `{domain}`, `{company}`, `{product}` placeholders).
+- **1-Click Profile Switching:** Create, edit, and switch active Pitch Profiles directly from the top breadcrumb bar (`▲ / gtm-engine / <active-profile>`).
+- **Dynamic Critic Rules:** Automatically enforces paid-only pricing guardrails when `has_free_tier=false`, or allows free-tier offers when `has_free_tier=true`.
+
+---
 
 ### 📡 1. Buying Signal Engine (`signals.py`)
 
@@ -63,13 +75,13 @@ Continuously discovers early-stage startups scaling headcount without requiring 
 | **`GTM_SDR_GROWTH`** | `+25` | SDR, BDR, Outbound Lead, Growth, Demand Gen, Founding Sales |
 | **`ENG_JUNIOR_QA_SUPPORT`** | `+20` | Junior / Full-Stack / Founding Engineer, QA Engineer, Support / Solutions Engineer |
 | **`LEAN_BATCH_SIGNAL`** | `+15` | Recent YC cohorts (`2025–2027`) or Early/Seed stage teams (`2–25` people `+25`) |
-| **Multi-Role & Live ATS** | `+15` | `+10` for `>= 2` agent-replaceable openings + `+5` for verified live ATS board |
+| **Multi-Role & Live ATS** | `+15` | `+10` for `>= 2` high-intent openings + `+5` for verified live ATS board |
 
 ---
 
-### 🔍 2. Atlas-Style AI Research Agent (`research.py`)
+### 🔍 2. AI Account Research Agent (`research.py`)
 
-Mirrors The Company Company's **Atlas ("Account research")** agent to build a citation-backed `AccountDossier`:
+Constructs a citation-backed `AccountDossier` tailored to your active Pitch Profile:
 
 - **Polite Async Site Crawler:** Inspects the homepage plus up to 4 high-signal internal pages (`/about`, `/team`, `/careers`, `/pricing`, `/changelog`, `/blog`), feeding newly discovered ATS boards back into Stage 1.
 - **Pricing Posture Detector:** Classifies `paid_only`, `freemium`, `demo_only`, or `unknown` with negation awareness (`"no free plan"` / `"no free tier"`).
@@ -93,36 +105,36 @@ Mirrors The Company Company's **Atlas ("Account research")** agent to build a ci
 Generates crisp, plain-text sequences backed by stored citations—and gates every draft with an automated **0–100 Critic**:
 
 - **Dual Voice Modes:**
-  - **`Founder Outbound` *(default)*:** Written peer-to-peer from **Julius Lipp** directly to the target startup's founder/leader.
-  - **`Demo Pitch Mode`:** Proof-of-work outreach from a GTM Engineer to **Julius Lipp** demonstrating the live pipeline on target accounts.
+  - **`Direct Pitch` *(default)*:** Written peer-to-peer from your Pitch Profile's `sender_name` (`product_name`) to the target decision-maker.
+  - **`Audit / Demo Pitch`:** Written as a GTM teardown / proof-of-work brief showing how your solution solves the prospect's signal and stack bottlenecks.
 - **4-Part Sequence:** `Touch 1 (Day 0 Email)`, `Touch 2 (Day 3 Stack Blueprint)`, `Touch 3 (Day 6 Bump)`, plus an `X / LinkedIn DM`.
 - **100-Point Anti-Slop QA Gate:**
   - **Brevity (`25 pts`):** Enforces `35–110` word cold-email discipline on Touch 1.
   - **Cliché Guard (`25 pts`):** Rejects AI slop (*"hope this finds you"*, *"delve"*, *"supercharge"*, *"game-changer"*, *"revolutionize"*, *"synergy"*).
   - **Entity Grounding (`35 pts`):** Cross-checks cited tools, repos, and `evidence_refs` against stored `AccountDossier` & `BuyingSignal` JSON to catch hallucinations.
-  - **Paywall Alignment (`15 pts`):** Requires a low-friction CTA question and blocks false `"free plan"` promises.
+  - **CTA & Pricing Alignment (`15 pts`):** Requires a direct question CTA and enforces `PitchProfile.has_free_tier`.
   - **Auto-Revision:** Under a live LLM, drafts scoring `< 80` get 1 automatic rewrite with exact failure feedback.
 
 ---
 
-### 🎴 4. Command Center UI (`frontend/`)
+### 🎴 4. Vercel-Style Command Center UI (`frontend/`)
 
 Built in **React 19 + TypeScript + Tailwind CSS** in a pure-black **Vercel Dashboard (Geist)** aesthetic with a sticky breadcrumb header, underline sub-navigation tabs, hairline-divided analytics strip, and monochrome action controls:
 
 ```text
 +----------------------------------------------------------------------------------+
-| ▲ / thecompany.company / gtm-engine [YC F26]   [● gemini] [● Dry-Run] [API ↗]    |
-| Overview [ ]   Buying Signals [5]   Atlas Dossiers [3]   Outbound Studio [3]     |
+| ▲ / gtm-engine / [● Default Pitch ⚙]          [● gemini] [● Dry-Run] [API ↗]     |
+| Overview [ ]   Buying Signals [5]   Account Dossiers [3]   Outbound Studio [3]   |
 +----------------------------------------------------------------------------------+
-| Overview                                          [Test LLM Key] [Review Drafts↗]|
+| Overview                             [Configure Pitch] [Test LLM Key] [Drafts ↗] |
 | +--------------+ +--------------+ +--------------+ +--------------+ +----------+ |
-| | Discovered   | | Buying       | | Atlas        | | Outbound     | | Mean QA  | |
+| | Discovered   | | Buying       | | Account      | | Outbound     | | Mean QA  | |
 | | Accounts     | | Signals      | | Dossiers     | | Sequences    | | Score    | |
 | +--------------+ +--------------+ +--------------+ +--------------+ +----------+ |
 | +-----------------------------------+ +----------------------------------------+ |
 | | Deploy Pipeline Run       1 -> 2 -> 3| | Build & Execution Logs         ● Ready | |
-| | Signal Source / YC Batch / Limit  | | [1.Buying] | [2.Atlas] | [3.Outbound]  | |
-| | Voice: [Founder] [Demo Pitch]     | | 1  02:10:01 Launching chained run...   | |
+| | Signal Source / YC Batch / Limit  | | [1.Buying] | [2.Research] | [3.Outbound] |
+| | Voice: [Direct Pitch] [Audit/Demo]| | 1  02:10:01 Launching chained run...   | |
 | | [    ▶ Run Chained Pipeline     ] | | 2  02:10:15 Drafted sequence (QA 100)  | |
 | +-----------------------------------+ +----------------------------------------+ |
 +----------------------------------------------------------------------------------+
@@ -130,12 +142,12 @@ Built in **React 19 + TypeScript + Tailwind CSS** in a pure-black **Vercel Dashb
 
 | View | Key Capabilities |
 | :--- | :--- |
-| **📊 Overview & Runner** | One-click **Test LLM** key check, 5 clickable funnel KPI cards, pipeline launcher (`All Live`, `YC`, `HN`, `Demo`), real-time **SSE** log console, and run history table |
-| **📡 Buying Signals** | Filter by source, category, and ICP score; **Add Custom Target** inline importer; itemized ICP breakdown drawer; **Run Atlas Research & Draft** per account |
-| **🧠 Atlas Dossiers** | Researched account rail, **Recommended TCC Tier** (`$40` / `$100` / `$200/mo`), Tech Stack + DNS MX card, GitHub repo pulse, Decision-Maker cards, and Pain Points vs TCC Workflow Fit |
-| **✉️ Outbound Studio** | Split-pane **Anti-Slop QA Audit** + **Verified Evidence Citations** alongside a 4-tab editable composer (`Touch 1–3` + `DM`), live QA re-scoring on **Save**, **Approve / Reject**, and CSV export |
+| **📊 Overview** | Switch/edit **Pitch Profiles**, run one-click **Test LLM Key**, inspect 5 clickable funnel KPI cards, launch chained runs (`All Live`, `YC`, `HN`, `Demo`), watch **SSE** build logs, and review run history |
+| **📡 Buying Signals** | Filter by source, category, and ICP score; **Add Target** inline importer; itemized ICP breakdown drawer; **Run Research & Draft** per account |
+| **🧠 Account Dossiers** | Researched account rail, Recommended Tier (`Starter` / `Growth` / `Scale`), Tech Stack + DNS MX card, GitHub repo pulse, Decision-Maker cards, and Pain Points vs Solution Fit |
+| **✉️ Outbound Studio** | Split-pane **Anti-Slop QA Audit** + **Verified Evidence Citations** alongside a 4-tab editable composer (`Touch 1–3` + `DM`), live QA re-scoring on **Save**, **Approve / Reject**, and `gtm_outbound_sequences.csv` export |
 
-**Badge Legend:** `ScorePill` (`>=80` emerald · `60–79` indigo · `<60` amber) · `StatusBadge` (`approved`/`completed` emerald · `drafted`/`researched` indigo/cyan · `draft` amber · `rejected`/`failed` rose).
+**Badge Legend:** `ScorePill` (`>=80` emerald · `60–79` Geist blue · `<60` amber) · `StatusBadge` (`Ready`/`approved` emerald dot · `Building`/`drafted` blue dot · `draft` amber dot · `Error`/`rejected` rose dot).
 
 ---
 
@@ -214,25 +226,27 @@ Open **`http://127.0.0.1:8000`** (interactive OpenAPI docs at **`/docs`**).
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Backend health check |
-| `GET` | `/api/overview` | Funnel metrics, active LLM provider, `dry_run`, latest run |
+| `GET` | `/api/overview` | Funnel metrics, active Pitch Profile, active LLM provider, latest run |
+| `GET` / `POST` | `/api/profiles` | List pitch profiles or create a new pitch campaign |
+| `PATCH` / `POST` | `/api/profiles/{id}` & `.../activate` | Edit a pitch profile or switch the active campaign |
 | `POST` | `/api/llm/test` | Live JSON ping check for your configured LLM key |
 | `POST` / `GET` | `/api/runs` | Launch a chained `1 → 2 → 3` run or list run history |
 | `GET` | `/api/runs/{run_id}/events` | Server-Sent Events (SSE) live stage & log stream |
 | `GET` | `/api/signals` | Query discovered companies, signals, and ICP score breakdowns |
 | `POST` | `/api/companies/import` | Seed custom target domains |
 | `POST` | `/api/companies/{company_id}/research` | Trigger Stage 2 research + Stage 3 outbound for one company |
-| `GET` | `/api/accounts` & `/api/accounts/{id}` | List researched accounts or fetch full Atlas dossier |
+| `GET` | `/api/accounts` & `/api/accounts/{id}` | List researched accounts or fetch full Account Dossier |
 | `GET` | `/api/outbound` | List drafted sequences with QA breakdowns & evidence refs |
 | `POST` | `/api/outbound/{company_id}/generate` | Regenerate sequence (`founder` or `demo_pitch` mode) |
 | `PATCH` | `/api/outbound/{seq_id}` | Edit copy (auto-recalculates QA score) or approve/reject |
-| `GET` | `/api/outbound/export` | Export `tcc_outbound_sequences.csv` (`?status=approved` or `all`) |
+| `GET` | `/api/outbound/export` | Export `gtm_outbound_sequences.csv` (`?status=approved` or `all`) |
 
 ---
 
 ## 🧪 Testing
 
 ```powershell
-# Backend unit & API integration tests (13 tests)
+# Backend unit & API integration tests
 cd backend
 uv run python -m pytest -v
 
@@ -257,18 +271,19 @@ GTM/
 │   ├── app/
 │   │   ├── main.py                 # FastAPI app, CORS, static frontend mount
 │   │   ├── config.py               # Dual-path .env settings & provider resolution
-│   │   ├── db.py                   # SQLite WAL engine & session dependency
-│   │   ├── models.py               # SQLModel tables & Pydantic API schemas
+│   │   ├── db.py                   # SQLite WAL engine, migrations & default PitchProfile
+│   │   ├── models.py               # SQLModel tables (incl. PitchProfile) & Pydantic schemas
 │   │   ├── pipeline/
 │   │   │   ├── orchestrator.py     # Chained 1 -> 2 -> 3 runner + SSE event bus
 │   │   │   ├── signals.py          # Workflow 1: YC, HN, Ashby/Greenhouse/Lever, ICP scorer
 │   │   │   ├── research.py         # Workflow 2: Crawler, DNS/tech fingerprinter, GitHub, DMs
-│   │   │   ├── outbound.py         # Workflow 3: Grounded sequence writer
+│   │   │   ├── outbound.py         # Workflow 3: Profile-aware grounded sequence writer
 │   │   │   └── critic.py           # Anti-slop, brevity & entity-grounding critic
 │   │   ├── routers/
+│   │   │   ├── profiles.py         # Pitch Profile CRUD & activation endpoints
 │   │   │   ├── runs.py             # Overview, pipeline runs, SSE stream, /api/llm/test
 │   │   │   ├── signals.py          # Buying signals feed, seed import, single research
-│   │   │   ├── accounts.py         # Atlas account dossiers & decision-makers
+│   │   │   ├── accounts.py         # Account dossiers & decision-makers
 │   │   │   └── outbound.py         # Sequence review, edits, approval, CSV export
 │   │   └── services/
 │   │       ├── http_client.py      # Throttled AsyncClient & canonical domain parser
@@ -282,9 +297,11 @@ GTM/
     ├── package.json                # React 19, Vite 6 (@rollup/wasm-node), Tailwind v3
     ├── vite.config.ts
     └── src/
-        ├── App.tsx
-        ├── api/client.ts
-        ├── components/Badges.tsx
+        ├── App.tsx                 # Vercel-style top header, breadcrumb & underline tabs
+        ├── api/client.ts           # Typed API client
+        ├── components/
+        │   ├── Badges.tsx          # Geist score pills, status dots & hairline cards
+        │   └── ProfileModal.tsx    # Pitch Profile switcher & editor modal
         └── pages/
             ├── OverviewPage.tsx
             ├── SignalsPage.tsx
@@ -305,5 +322,5 @@ GTM/
 ---
 
 <p align="center">
-  Built for lean, signal-driven startup GTM.
+  Built for repeatable, signal-driven GTM pitches.
 </p>

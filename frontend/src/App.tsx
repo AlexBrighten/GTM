@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Building2, ExternalLink, LayoutGrid, Radar, Send } from "lucide-react";
+import { Building2, ExternalLink, LayoutGrid, Radar, Send, SlidersHorizontal } from "lucide-react";
 import { api, OverviewMetrics } from "./api/client";
+import { ProfileModal } from "./components/ProfileModal";
 import { AccountsPage } from "./pages/AccountsPage";
 import { OutboundPage } from "./pages/OutboundPage";
 import { OverviewPage } from "./pages/OverviewPage";
@@ -13,6 +14,7 @@ export function App() {
   const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null);
   const [outboundCompanyId, setOutboundCompanyId] = useState<number | null>(null);
   const [overview, setOverview] = useState<OverviewMetrics | null>(null);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
 
   const refreshHeaderMetrics = () => {
     api
@@ -30,7 +32,7 @@ export function App() {
   const navItems: Array<{ key: TabKey; label: string; count?: number; icon: typeof LayoutGrid }> = [
     { key: "overview", label: "Overview", icon: LayoutGrid },
     { key: "signals", label: "Buying Signals", count: overview?.total_companies, icon: Radar },
-    { key: "accounts", label: "Atlas Dossiers", count: overview?.researched_accounts, icon: Building2 },
+    { key: "accounts", label: "Account Dossiers", count: overview?.researched_accounts, icon: Building2 },
     { key: "outbound", label: "Outbound Studio", count: overview?.total_drafts, icon: Send },
   ];
 
@@ -44,12 +46,14 @@ export function App() {
     setTab("outbound");
   };
 
+  const activeProfile = overview?.active_profile;
+
   return (
     <div className="min-h-screen bg-black text-[#EDEDED]">
       {/* Vercel-style Sticky Top Header */}
       <header className="sticky top-0 z-30 bg-black/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between px-4 sm:px-6">
-          {/* Breadcrumb Team / Project Identity */}
+          {/* Breadcrumb Workspace / Active Pitch Identity */}
           <div className="flex items-center gap-2.5 text-sm">
             <button
               type="button"
@@ -62,12 +66,19 @@ export function App() {
               </svg>
             </button>
             <span className="text-[#3A3A3A]">/</span>
-            <span className="font-medium text-[#A1A1A1] hidden sm:inline">thecompany.company</span>
-            <span className="text-[#3A3A3A] hidden sm:inline">/</span>
             <span className="font-semibold tracking-tight text-white">gtm-engine</span>
-            <span className="ml-1 rounded-full border border-[#262626] bg-[#111111] px-2 py-0.5 font-mono text-[10px] font-medium text-[#A1A1A1]">
-              YC F26
-            </span>
+            <span className="text-[#3A3A3A]">/</span>
+            <button
+              type="button"
+              onClick={() => setProfileModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#262626] bg-[#0A0A0A] px-2.5 py-1 text-xs font-medium text-[#EDEDED] transition hover:border-[#404040] hover:bg-[#141414]"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="max-w-[180px] truncate">
+                {activeProfile?.name || "Default Pitch"}
+              </span>
+              <SlidersHorizontal className="h-3 w-3 text-[#737373]" />
+            </button>
           </div>
 
           {/* Right Utility Status Strip */}
@@ -137,7 +148,11 @@ export function App() {
       {/* Main Centered Container */}
       <main className="mx-auto max-w-[1280px] px-4 py-7 sm:px-6">
         {tab === "overview" ? (
-          <OverviewPage onNavigate={setTab} onMetricsChange={refreshHeaderMetrics} />
+          <OverviewPage
+            onNavigate={setTab}
+            onMetricsChange={refreshHeaderMetrics}
+            onOpenProfileModal={() => setProfileModalOpen(true)}
+          />
         ) : null}
         {tab === "signals" ? (
           <SignalsPage onOpenAccount={handleOpenAccount} onDataChange={refreshHeaderMetrics} />
@@ -147,12 +162,19 @@ export function App() {
             selectedCompanyId={selectedAccountId}
             onSelectCompany={setSelectedAccountId}
             onOpenOutbound={handleOpenOutbound}
+            activeProductName={activeProfile?.product_name}
           />
         ) : null}
         {tab === "outbound" ? (
           <OutboundPage preferredCompanyId={outboundCompanyId} onDataChange={refreshHeaderMetrics} />
         ) : null}
       </main>
+
+      <ProfileModal
+        open={profileModalOpen}
+        onClose={() => setProfileModalOpen(false)}
+        onChanged={refreshHeaderMetrics}
+      />
     </div>
   );
 }

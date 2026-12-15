@@ -8,10 +8,31 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class PitchProfile(SQLModel, table=True):
+    """Reusable GTM offer/product profile used to tailor research & outbound."""
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    name: str
+    slug: str = Field(index=True, unique=True)
+    product_name: str
+    product_domain: str = ""
+    sender_name: str = "Founder"
+    sender_role: str = "Founder"
+    value_prop: str
+    pricing_summary: str = "Paid plans with optional pilot/trial"
+    has_free_tier: bool = False
+    target_roles_json: str = '["Operations", "SDR / Growth", "Full-Stack Engineer"]'
+    cta_prompt: str = "Open to a quick 3-minute workflow walkthrough tailored to {domain}?"
+    is_active: bool = Field(default=False, index=True)
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
 class PipelineRun(SQLModel, table=True):
     """Tracks chained or single-stage pipeline execution runs."""
 
     id: Optional[int] = Field(default=None, primary_key=True)
+    profile_id: Optional[int] = Field(default=None, foreign_key="pitchprofile.id")
     source: str = "all"
     batch_filter: Optional[str] = None
     limit_accounts: int = 10
@@ -59,7 +80,7 @@ class BuyingSignal(SQLModel, table=True):
 
 
 class AccountDossier(SQLModel, table=True):
-    """Atlas-style researched account profile with stack, GitHub, and workflow fit."""
+    """Researched account profile with stack, GitHub, and solution fit."""
 
     id: Optional[int] = Field(default=None, primary_key=True)
     company_id: int = Field(foreign_key="company.id", unique=True, index=True)
@@ -69,8 +90,8 @@ class AccountDossier(SQLModel, table=True):
     dns_info_json: str = "{}"
     github_metrics_json: str = "{}"
     pain_points_json: str = "[]"
-    tcc_workflow_matches_json: str = "[]"
-    recommended_tier: str = "$100/mo"
+    workflow_matches_json: str = "[]"
+    recommended_tier: str = "Growth"
     citations_json: str = "[]"
     llm_mode: str = "heuristic"
     researched_at: datetime = Field(default_factory=utcnow)
@@ -97,6 +118,7 @@ class OutboundSequence(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     company_id: int = Field(foreign_key="company.id", index=True)
     decision_maker_id: Optional[int] = Field(default=None, foreign_key="decisionmaker.id")
+    profile_id: Optional[int] = Field(default=None, foreign_key="pitchprofile.id")
     sender_mode: str = "founder"
     subject_1: str
     body_1: str
@@ -115,12 +137,40 @@ class OutboundSequence(SQLModel, table=True):
 # --- Pydantic API request/response schemas ---
 
 
+class PitchProfileCreate(BaseModel):
+    name: str
+    product_name: str
+    product_domain: str = ""
+    sender_name: str = "Founder"
+    sender_role: str = "Founder"
+    value_prop: str
+    pricing_summary: str = "Paid plans with optional pilot/trial"
+    has_free_tier: bool = False
+    target_roles: list[str] = ["Operations", "SDR / Growth", "Full-Stack Engineer"]
+    cta_prompt: str = "Open to a quick 3-minute workflow walkthrough tailored to {domain}?"
+    activate: bool = True
+
+
+class PitchProfileUpdate(BaseModel):
+    name: Optional[str] = None
+    product_name: Optional[str] = None
+    product_domain: Optional[str] = None
+    sender_name: Optional[str] = None
+    sender_role: Optional[str] = None
+    value_prop: Optional[str] = None
+    pricing_summary: Optional[str] = None
+    has_free_tier: Optional[bool] = None
+    target_roles: Optional[list[str]] = None
+    cta_prompt: Optional[str] = None
+
+
 class RunCreateRequest(BaseModel):
     source: str = "all"  # yc | hn | all | demo
     batch_filter: Optional[str] = None
     limit_accounts: int = 8
     min_icp_score: int = 45
     sender_mode: str = "founder"
+    profile_id: Optional[int] = None
     use_demo_fallback: bool = True
 
 
@@ -151,4 +201,5 @@ class OverviewMetrics(BaseModel):
     avg_qa_score: float
     active_llm_provider: str
     dry_run: bool
+    active_profile: Optional[dict[str, Any]] = None
     latest_run: Optional[dict[str, Any]] = None

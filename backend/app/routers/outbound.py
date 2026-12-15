@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from sqlmodel import Session, select
 
-from app.db import get_session
+from app.db import ensure_default_profile, get_session
 from app.models import (
     AccountDossier,
     BuyingSignal,
@@ -14,6 +14,7 @@ from app.models import (
     DecisionMaker,
     OutboundSequence,
     OutboundUpdateRequest,
+    PitchProfile,
     utcnow,
 )
 from app.pipeline.critic import evaluate_outbound_sequence
@@ -35,7 +36,7 @@ def _serialize_sequence(
         "company_name": comp.name if comp else "Unknown",
         "domain": comp.domain if comp else "",
         "icp_score": comp.icp_score if comp else 0,
-        "recommended_tier": dossier.recommended_tier if dossier else "$100/mo",
+        "recommended_tier": dossier.recommended_tier if dossier else "Growth",
         "tech_stack": json.loads(dossier.tech_stack_json or "[]") if dossier else [],
         "decision_maker": (
             {
@@ -133,6 +134,11 @@ def update_outbound(
     dossier = session.exec(select(AccountDossier).where(AccountDossier.company_id == seq.company_id)).first()
     signals = session.exec(select(BuyingSignal).where(BuyingSignal.company_id == seq.company_id)).all()
     if comp and dossier:
+        profile = (
+            session.get(PitchProfile, seq.profile_id)
+            if seq.profile_id is not None
+            else None
+        ) or ensure_default_profile(session)
         critic = evaluate_outbound_sequence(
             company=comp,
             dossier=dossier,
@@ -142,6 +148,7 @@ def update_outbound(
             body_2=seq.body_2,
             body_3=seq.body_3,
             evidence_refs=json.loads(seq.evidence_refs_json or "[]"),
+            has_free_tier=profile.has_free_tier,
         )
         seq.qa_score = critic.qa_score
         seq.qa_breakdown_json = json.dumps(
@@ -224,5 +231,5 @@ def export_outbound_csv(
     return Response(
         content=buf.getvalue(),
         media_type="text/csv",
-        headers={"Content-Disposition": 'attachment; filename="tcc_outbound_sequences.csv"'},
+        headers={"Content-Disposition": 'attachment; filename="gtm_outbound_sequences.csv"'},
     )

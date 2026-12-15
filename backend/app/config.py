@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     dry_run: bool = True
     database_url: str = f"sqlite:///{(ROOT_DIR / 'gtm_engine.db').as_posix()}"
     http_timeout_seconds: float = 12.0
-    user_agent: str = "TCC-GTM-Engine/0.1 (research-assistant)"
+    user_agent: str = "GTM-Pitch-Engine/0.1 (research-assistant)"
 
     def resolved_llm_provider(self) -> str:
         """Resolve 'auto' to an active provider with credentials, or 'mock'."""

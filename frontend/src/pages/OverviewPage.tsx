@@ -15,15 +15,16 @@ import { Card, StatusBadge } from "../components/Badges";
 interface OverviewPageProps {
   onNavigate: (tab: "overview" | "signals" | "accounts" | "outbound") => void;
   onMetricsChange?: () => void;
+  onOpenProfileModal?: () => void;
 }
 
 const STAGES = [
   { key: "signals", label: "Buying Signals", icon: Radar },
-  { key: "research", label: "Atlas Research", icon: Sparkles },
+  { key: "research", label: "Account Research", icon: Sparkles },
   { key: "outbound", label: "Outbound & QA", icon: Send },
 ];
 
-export function OverviewPage({ onNavigate, onMetricsChange }: OverviewPageProps) {
+export function OverviewPage({ onNavigate, onMetricsChange, onOpenProfileModal }: OverviewPageProps) {
   const [overview, setOverview] = useState<OverviewMetrics | null>(null);
   const [runs, setRuns] = useState<PipelineRun[]>([]);
   const [source, setSource] = useState("all");
@@ -87,6 +88,7 @@ export function OverviewPage({ onNavigate, onMetricsChange }: OverviewPageProps)
         limit_accounts: limitAccounts,
         min_icp_score: 45,
         sender_mode: senderMode,
+        profile_id: overview?.active_profile?.id ?? null,
         use_demo_fallback: true,
       });
 
@@ -141,7 +143,7 @@ export function OverviewPage({ onNavigate, onMetricsChange }: OverviewPageProps)
       onClick: () => onNavigate("signals"),
     },
     {
-      label: "Atlas Dossiers",
+      label: "Account Dossiers",
       value: overview?.researched_accounts ?? 0,
       sub: "Stack, DNS & GitHub",
       onClick: () => onNavigate("accounts"),
@@ -167,11 +169,34 @@ export function OverviewPage({ onNavigate, onMetricsChange }: OverviewPageProps)
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-white">Overview</h1>
           <p className="mt-1 text-sm text-[#888888]">
-            Chained GTM pipeline converting live hiring signals into Atlas dossiers and grounded outbound for{" "}
-            <span className="font-mono text-[#D4D4D4]">thecompany.company</span>.
+            Active Pitch:{" "}
+            <span className="font-medium text-[#EDEDED]">
+              {overview?.active_profile?.product_name || "Your Product"}
+            </span>{" "}
+            {overview?.active_profile?.product_domain ? (
+              <span className="font-mono text-[#A1A1A1]">
+                ({overview.active_profile.product_domain})
+              </span>
+            ) : null}{" "}
+            — configure any product or client pitch in{" "}
+            <button
+              type="button"
+              onClick={onOpenProfileModal}
+              className="underline decoration-[#404040] underline-offset-4 hover:text-white"
+            >
+              Pitch Profiles
+            </button>
+            .
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenProfileModal}
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#262626] bg-[#0A0A0A] px-3 text-xs font-medium text-[#EDEDED] transition hover:border-[#404040] hover:bg-[#141414]"
+          >
+            Configure Pitch
+          </button>
           <button
             type="button"
             onClick={() => void handleTestLlm()}
@@ -310,8 +335,8 @@ export function OverviewPage({ onNavigate, onMetricsChange }: OverviewPageProps)
                       : "text-[#888888] hover:text-[#D4D4D4]"
                   }`}
                 >
-                  <div className="font-medium">Founder</div>
-                  <div className="text-[10px] text-[#737373]">Julius → Founders</div>
+                  <div className="font-medium">Direct Pitch</div>
+                  <div className="text-[10px] text-[#737373]">Sender → Prospect</div>
                 </button>
                 <button
                   type="button"
@@ -323,8 +348,8 @@ export function OverviewPage({ onNavigate, onMetricsChange }: OverviewPageProps)
                       : "text-[#888888] hover:text-[#D4D4D4]"
                   }`}
                 >
-                  <div className="font-medium">Demo Pitch</div>
-                  <div className="text-[10px] text-[#737373]">Proof → Julius</div>
+                  <div className="font-medium">Audit / Demo</div>
+                  <div className="text-[10px] text-[#737373]">Teardown → Buyer</div>
                 </button>
               </div>
             </div>

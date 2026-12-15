@@ -47,6 +47,7 @@ def evaluate_outbound_sequence(
     body_2: str,
     body_3: str,
     evidence_refs: list[dict[str, str]],
+    has_free_tier: bool = False,
 ) -> CriticResult:
     """Verify brevity, anti-slop rules, evidence grounding, and pricing alignment."""
     failures: list[str] = []
@@ -131,9 +132,12 @@ def evaluate_outbound_sequence(
     if "?" not in body_1:
         cta_score -= 8
         failures.append("Touch 1 is missing a direct question CTA.")
-    if "free forever" in combined_lower or "free plan" in combined_lower and "no free plan" not in combined_lower:
+    if not has_free_tier and (
+        "free forever" in combined_lower
+        or ("free plan" in combined_lower and "no free plan" not in combined_lower)
+    ):
         cta_score -= 7
-        failures.append("Copy implies a free plan, which conflicts with thecompany.company pricing.")
+        failures.append("Copy implies a free plan, which conflicts with the active pitch profile's paid pricing.")
 
     total = max(0, min(100, brevity_score + cliche_score + grounding_score + cta_score))
     breakdown = {
