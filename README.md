@@ -117,9 +117,11 @@ Generates crisp, plain-text sequences backed by stored citations—and gates eve
 
 ---
 
-### 🎴 4. Vercel-Style Command Center UI (`frontend/`)
+### 🎴 4. Vercel-Style Landing Page & Command Center UI (`frontend/`)
 
-Built in **React 19 + TypeScript + Tailwind CSS** in a pure-black **Vercel Dashboard (Geist)** aesthetic with a sticky breadcrumb header, underline sub-navigation tabs, hairline-divided analytics strip, and monochrome action controls:
+Built in **React 19 + TypeScript + Tailwind CSS** in a pure-black **Vercel Dashboard (Geist)** aesthetic with:
+- **Landing Page (`/`):** Hero spotlight, interactive 3-stage pipeline preview (`Buying Signal` / `Account Dossier` / `Outbound & QA`), 3-column workflow bento grid, interactive **Pitch Profiles** preview tabs, and one-click entry to the dashboard (`#/overview`) or **Create Pitch Profile** modal.
+- **Command Center Dashboard (`#/overview` – `#/outbound`):** Sticky breadcrumb header, underline sub-navigation tabs, hairline-divided analytics strip, and monochrome action controls:
 
 ```text
 +----------------------------------------------------------------------------------+
@@ -303,6 +305,7 @@ GTM/
         │   ├── Badges.tsx          # Geist score pills, status dots & hairline cards
         │   └── ProfileModal.tsx    # Pitch Profile switcher & editor modal
         └── pages/
+            ├── LandingPage.tsx
             ├── OverviewPage.tsx
             ├── SignalsPage.tsx
             ├── AccountsPage.tsx
